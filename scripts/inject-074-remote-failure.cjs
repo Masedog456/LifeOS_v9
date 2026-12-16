@@ -438,4 +438,5 @@ const rowsIn = (db, table) => [...(db.get(table)?.values() ?? [])];
   const pass = results.filter((r) => r.p).length;
   console.log(`\n=== ${pass}/${results.length} injection assertions ===`);
   for (const r of results.filter((x) => !x.p)) console.log(`FAILED: ${r.n} — ${r.d ?? ""}`);
+  if (results.length === 0 || pass !== results.length) process.exitCode = 1;
 })();

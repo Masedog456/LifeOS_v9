@@ -170,3 +170,4 @@ for (const r of rows) {
 const pass = results.filter((r) => r.p).length;
 console.log(`\n=== ${pass}/${results.length} local-failure assertions ===`);
 for (const r of results.filter((x) => !x.p)) console.log(`FAILED: ${r.n} — ${r.d ?? ""}`);
+if (results.length === 0 || pass !== results.length) process.exitCode = 1;
