@@ -118,10 +118,9 @@ export async function POST(request: Request) {
         source: "provider",
         vectors,
       });
-    } catch (e) {
-      // Degrade to local rather than failing the whole indexing run.
-      const reason = e instanceof Error ? e.message : "unknown";
-      console.error(`[embed] provider failed: ${reason}; serving local`);
+    } catch {
+      // Provider/parser errors may contain source text. Never log raw errors.
+      console.error("[embed] provider failed; serving local");
     }
   }
 

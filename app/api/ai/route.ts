@@ -1154,9 +1154,10 @@ export async function POST(request: Request) {
   try {
     const result = await callAnthropic(key, input);
     return NextResponse.json({ result, source: "ai" });
-  } catch (e) {
-    const reason = e instanceof Error ? e.message : "unknown";
-    console.error(`[ai] task=${input.task} failed: ${reason}; serving mock`);
+  } catch {
+    // Parser errors can embed provider output (and therefore personal data).
+    // Log only the allowlisted task and a fixed message, never the exception.
+    console.error(`[ai] task=${input.task} failed; serving mock`);
     return NextResponse.json({ result: mockFor(input), source: "mock", degraded: true });
   }
 }

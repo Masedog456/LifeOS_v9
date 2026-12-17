@@ -23,6 +23,8 @@ pending Product Owner approval).
 
 ## 2. Current Sprint Status
 
+- 2026-12-16 — AI endpoint privacy hardening (review branch, not shipped): replaced raw exception-message logging in `app/api/ai/route.ts` with the allowlisted task and a fixed failure message. Provider JSON parsing errors can contain response fragments; the existing deterministic fallback and response contract are unchanged. Source inspection only; full lint, build and regression checks remain pending CI. No deployment or live provider calls performed.
+
 - Date: 2026-07-18
 - **LIFEOS-025 — Generation 1 Hardening, Coherence & Daily Use: implemented.**
   The capstone sprint: no new reasoning subsystem — the existing product becomes
