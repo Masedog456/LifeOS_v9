@@ -100,9 +100,17 @@ const FAKE_NUMBER = /\b\d{1,3}\s?%|\b0\.\d{2}\b/;
     ok("1 GUARD §5 an ordinary Action gets no follow-through — it IS the next move",
       a.state === "FINISHED" && !a.followThrough && a.lines.length <= 4,
       `${a.lines.length} lines: ${JSON.stringify(a.lines)}`);
+    // Freeze Date only for this case: Thursday's Friday is "tomorrow",
+    // Friday's Friday is "today". Neither is a product regression.
+    // Monday at local noon makes Friday unambiguously four days away.
+    await page.clock.setFixedTime(new Date(2026, 12 - 1, 14, 12));
     const d = await home(page, "Call the dentist Friday");
+    const dated = (await store(page)).nextActions?.find((a) =>
+      a.sourceCaptureId && a.title === "Call the dentist");
     ok("2 GUARD §6 a well-formed dated Action gets none either",
-      d.state === "FINISHED" && !d.followThrough && /Due Fri/.test(d.panel), d.panel);
+      d.state === "FINISHED" && !d.followThrough && /Due Fri/.test(d.panel)
+      && dated?.dueDate === "2026-12-18", d.panel);
+    await page.clock.setFixedTime(new Date());
   }
 
   // ============================================ 3. §7 THE SPRINT'S OWN
