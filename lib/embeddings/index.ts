@@ -22,17 +22,54 @@ export interface IndexStats {
   pending: number;
 }
 
-/** Items whose content hash is new or changed since the last index. */
-export function pendingItems(state: StoreState): EmbeddableItem[] {
-  const byRecord = new Map(state.embeddings.map((e) => [e.recordId, e.contentHash]));
-  return embeddableItems(state).filter((it) => byRecord.get(it.recordId) !== it.contentHash);
+/**
+ * The model the index is currently keyed to, or null when it is empty.
+ *
+ * "Currently" means the model of the most recently generated record. A store
+ * can legitimately hold more than one — indexing happens in bounded batches and
+ * a provider can appear or disappear between them — so this reports the one the
+ * index is converging towards, which is the one new work should use.
+ */
+export function indexModel(state: StoreState): string | null {
+  let latest: { model: string; at: string } | null = null;
+  for (const e of state.embeddings) {
+    if (!latest || e.generatedAt > latest.at) latest = { model: e.model, at: e.generatedAt };
+  }
+  return latest?.model ?? null;
+}
+
+/**
+ * Items that need embedding: content changed, OR the model moved under them.
+ *
+ * The model half used to be missing, and that was a silent-corruption bug
+ * rather than a missing feature. Staleness was keyed on content hash alone, so
+ * switching `EMBEDDING_MODEL` — or merely configuring a provider where there
+ * had been none — left every existing record looking perfectly fresh. Nothing
+ * ever re-embedded them, so the store kept vectors from two models
+ * indefinitely, and a similarity search across them is arithmetic on
+ * incomparable axes that still returns a confident-looking number.
+ *
+ * Comparing against the index's own current model, rather than a configured
+ * constant, keeps this client-side and honest: the browser does not know which
+ * provider the server will use, but it does know what the server returned last
+ * time, and a change in that is exactly the event worth reacting to.
+ */
+export function pendingItems(state: StoreState, model: string | null = indexModel(state)): EmbeddableItem[] {
+  const byRecord = new Map(state.embeddings.map((e) => [e.recordId, e] as const));
+  return embeddableItems(state).filter((it) => {
+    const existing = byRecord.get(it.recordId);
+    if (!existing) return true;
+    if (existing.contentHash !== it.contentHash) return true;
+    // A record embedded by a different model than the index is converging on is
+    // stale even though its text has not changed.
+    return model !== null && existing.model !== model;
+  });
 }
 
 export function indexStats(state: StoreState): IndexStats {
   const all = embeddableItems(state);
-  const byRecord = new Map(state.embeddings.map((e) => [e.recordId, e.contentHash]));
-  const indexed = all.filter((it) => byRecord.get(it.recordId) === it.contentHash).length;
-  return { total: all.length, indexed, pending: all.length - indexed };
+  const pending = pendingItems(state).length;
+  return { total: all.length, indexed: all.length - pending, pending };
 }
 
 interface EmbedResponse {

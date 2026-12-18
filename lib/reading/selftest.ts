@@ -19,7 +19,7 @@ import { buildIngestionReport, completenessHeadline } from "@/lib/reading/comple
 import {
   buildRetrievalChunks, buildDocumentParts, MAX_CHUNK_CHARS, CHUNK_OVERLAP_CHARS,
 } from "@/lib/reading/chunking";
-import { selectEvidence, rankChunks, evidenceSpread } from "@/lib/reading/retrieval";
+import { selectEvidence, rankChunks, evidenceSpread, cosine } from "@/lib/reading/retrieval";
 import {
   indexDocument, removeIndexForDocument, pendingChunks, chunkContentHash, INDEX_BATCH_SIZE,
   type SemanticIndexBackend, type StoredVector,
@@ -309,9 +309,48 @@ export async function runReadingIngestSelfTests(): Promise<SelfTestReport> {
     provider: "local", model: "lexical-v1", dimensions: 3,
     vector: c.text.includes(MARKERS.ending) ? [1, 0, 0] : [0, 1, 0],
   }));
-  const semHits = rankChunks("anything at all", longChunks, { queryVector: [1, 0, 0], vectors: fakeVecs });
+  // The query now has to say which model produced it. The fixture's vectors
+  // declare `lexical-v1`, so that is what a comparable query vector carries.
+  const semHits = rankChunks("anything at all", longChunks, { queryVector: [1, 0, 0], queryModel: "lexical-v1", vectors: fakeVecs });
   ok("13.24 semantic similarity can surface a conceptually-near chunk", semHits.length > 0 && semHits[0].chunk.text.includes(MARKERS.ending));
   ok("13.25 lexical fallback works with no vectors", rankChunks(MARKERS.middle, longChunks).length > 0);
+
+  /*
+   * 13.24a-e — vectors from a DIFFERENT model are never compared.
+   *
+   * The bug these guard: `cosine` compared `Math.min(a.length, b.length)`
+   * dimensions, so a 1536-d provider query scored against a 128-d local vector
+   * over its first 128 components and returned a plausible number from
+   * incomparable axes. Ranking then blended that in at SEMANTIC_WEIGHT.
+   *
+   * Each assertion below fails if its half of the guard is removed: the first
+   * two if the model filter goes, the third if `cosine` goes back to
+   * truncating, and the last two if either does.
+   */
+  const providerVecs: StoredVector[] = longChunks.map((c) => ({
+    chunkId: c.id, chunkOrder: c.order, contentHash: chunkContentHash(c.text),
+    provider: "http", model: "text-embedding-3-small", dimensions: 3,
+    vector: c.text.includes(MARKERS.ending) ? [1, 0, 0] : [0, 1, 0],
+  }));
+  const crossModel = rankChunks("anything at all", longChunks, {
+    queryVector: [1, 0, 0], queryModel: "lexical-v1", vectors: providerVecs,
+  });
+  ok("13.24a a query is never scored against another model's vectors",
+    crossModel.every((r) => r.semantic === 0));
+  ok("13.24b …and that degrades to lexical ranking rather than to nothing",
+    rankChunks(MARKERS.middle, longChunks, { queryVector: [1, 0, 0], queryModel: "lexical-v1", vectors: providerVecs })
+      .some((r) => r.chunk.text.includes(MARKERS.middle)));
+  ok("13.24c cosine refuses vectors of different lengths instead of truncating",
+    cosine([1, 0, 0, 0, 0, 0], [1, 0, 0]) === 0 && cosine([1, 0, 0], [1, 0, 0]) === 1);
+  ok("13.24d a query vector with no declared model gets lexical ranking, not a guess",
+    rankChunks("anything at all", longChunks, { queryVector: [1, 0, 0], vectors: fakeVecs })
+      .every((r) => r.semantic === 0));
+  // A mixed store is the realistic case: some rows re-embedded, some not.
+  const mixed: StoredVector[] = [...fakeVecs.slice(0, 2), ...providerVecs.slice(2)];
+  ok("13.24e in a mixed-model index only the matching rows contribute",
+    rankChunks("anything at all", longChunks, { queryVector: [1, 0, 0], queryModel: "lexical-v1", vectors: mixed })
+      .filter((r) => r.semantic > 0)
+      .every((r) => fakeVecs.slice(0, 2).some((v) => v.chunkId === r.chunk.id)));
   ok("13.26 ranking is deterministic", JSON.stringify(rankChunks(MARKERS.middle, longChunks).map((r) => r.chunk.id)) === JSON.stringify(rankChunks(MARKERS.middle, longChunks).map((r) => r.chunk.id)));
 
   // ---- 13.27 Hierarchical summarization covers the WHOLE work ----

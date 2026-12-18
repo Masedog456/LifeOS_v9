@@ -13,6 +13,7 @@
 import { useSyncExternalStore } from "react";
 import { getSupabaseClient, isSupabaseConfigured } from "@/lib/supabase";
 import { clearInterviewSession } from "@/lib/interview/session";
+import { resetConsentState } from "@/lib/ai/consentStore";
 
 export type AuthPhase = "idle" | "sending" | "sent" | "error";
 
@@ -82,8 +83,33 @@ export function setAuthUnavailable(message: string): void {
   set({ loading: false, email: null, phase: "idle", error: message });
 }
 
+/**
+ * Adopt whatever session the provider now reports.
+ *
+ * This is the ONE funnel for every session change — sign-in, sign-out, account
+ * switch, `INITIAL_SESSION`, a bootstrap timeout — so it is also the only place
+ * that can see the identity change.
+ *
+ * ## Why the consent view is forgotten here (LIFEOS-CONSENT)
+ *
+ * `lib/ai/consentStore.ts` caches one person's answer about whether their
+ * writing may be sent to an outside service. On an account switch that cached
+ * answer would still be on screen, and the Privacy Center would then state, to
+ * the second person, a decision the first person made. Nothing could actually
+ * be sent — the server reads the row under the caller's own token, so it would
+ * refuse — but on the one surface whose entire job is to say accurately whether
+ * your writing leaves the machine, a false statement is harm enough.
+ *
+ * Only on a CHANGE of email, so an ordinary re-emission of the same session
+ * (which Supabase does on refresh) does not throw away a good read and flash
+ * "Checking your choices…" at somebody who changed nothing. Unlike the
+ * interview cleanup below, this discards no user data: it forgets a projection,
+ * and the surface re-reads it.
+ */
 export function applySession(session: { user?: { email?: string | null } } | null): void {
-  set({ loading: false, email: session?.user?.email ?? null, phase: "idle", error: undefined });
+  const next = session?.user?.email ?? null;
+  if (next !== state.email) resetConsentState();
+  set({ loading: false, email: next, phase: "idle", error: undefined });
 }
 
 export async function signInWithEmail(email: string): Promise<void> {

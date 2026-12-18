@@ -9,7 +9,7 @@
  * `lib/persistence.ts` before the push, so a gated domain stays dirty and can
  * never be reported as synced.
  *
- * It is also proved — 94 behavioural assertions across the two harnesses below,
+ * It is also proved — 110 behavioural assertions across the two harnesses below,
  * driving the real persistence module against a fake backend whose advertised
  * contract is settable per test.
  *
@@ -45,7 +45,7 @@ const OUT = join(root, "scripts", "out");
  * be silent.
  */
 const HARNESSES = [
-  { file: "inject-077-schema-compatibility.cjs", expect: 51, what: "contract evaluation, gating, and the write-path consumption point" },
+  { file: "inject-077-schema-compatibility.cjs", expect: 67, what: "contract evaluation, gating, the write-path consumption point, and the local-only / signed-out / account-switch / offline-recovery scenarios" },
   { file: "inject-078-goal-capability.cjs", expect: 43, what: "the goal_horizons capability end to end, including the migration's own shape" },
 ];
 
@@ -76,9 +76,9 @@ export function failedLines(stdout) {
 
 if (process.argv.includes("--selftest")) {
   const cases = [
-    ["a clean run is read as complete", "PASS x\n\n=== 51/51 schema-compatibility assertions ===", { passed: 51, total: 51 }, 0],
-    ["a failing assertion is seen even when the summary is whole", "FAIL  A1 something\n=== 51/51 assertions ===", { passed: 51, total: 51 }, 1],
-    ["a short count is not hidden", "=== 50/51 assertions ===", { passed: 50, total: 51 }, 0],
+    ["a clean run is read as complete", "PASS x\n\n=== 67/67 schema-compatibility assertions ===", { passed: 67, total: 67 }, 0],
+    ["a failing assertion is seen even when the summary is whole", "FAIL  A1 something\n=== 67/67 assertions ===", { passed: 67, total: 67 }, 1],
+    ["a short count is not hidden", "=== 66/67 assertions ===", { passed: 66, total: 67 }, 0],
     ["a harness that died before reporting has no summary", "PASS  A1 fine\nTypeError: boom", null, 0],
     ["indented FAIL lines still count", "  FAIL  C3 gated\n=== 1/1 ===", { passed: 1, total: 1 }, 1],
     ["the word 'failed' inside a passing detail is not a failure", "PASS  C6 health does NOT report failed\n=== 1/1 ===", { passed: 1, total: 1 }, 0],

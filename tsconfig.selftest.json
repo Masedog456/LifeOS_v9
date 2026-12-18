@@ -32,5 +32,17 @@
   // consistently; the point of asserting "an unauthenticated checkout is
   // rejected" is that the assertion runs against the code that ships.
   // `app/api/extract` is included for the same reason (PR 1: scripts/inject-extract-route.cjs).
-  "include": ["lib/**/*.ts", "types/**/*.ts", "app/api/billing/**/*.ts", "app/api/extract/**/*.ts"]
+  // `app/api/ai` and `app/api/embed` likewise (LIFEOS-CONSENT:
+  // scripts/inject-ai-consent.cjs). A consent gate asserted against a
+  // reimplementation of the route would prove only that the reimplementation
+  // has a gate; the claim being made is that the SHIPPING handler cannot reach
+  // a provider without one, and only the real handler can support that.
+  "include": [
+    "lib/**/*.ts",
+    "types/**/*.ts",
+    "app/api/billing/**/*.ts",
+    "app/api/extract/**/*.ts",
+    "app/api/ai/**/*.ts",
+    "app/api/embed/**/*.ts"
+  ]
 }
