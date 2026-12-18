@@ -126,8 +126,15 @@ export function validateMigrationList(numbers: number[]): MigrationListReport {
  * subscription projection, a planned launch change whose migration-number
  * collision with the hatch was reported before any SQL was written. The hatch
  * moves to 0049, still never spent, which is the point of counting.
+ *
+ * Ten: LIFEOS-CONSENT spent 0049 on `ai_consent` — the account-scoped record
+ * of whether a person's writing may be sent to an external provider, read by
+ * the server under the caller's own RLS context before every such request. A
+ * planned privacy change, not a fix; the collision with the hatch was reported
+ * by the runbook audit and this suite's own pins before review. The hatch
+ * moves to 0050, still never spent.
  */
-export const ALLOWED_RELEASE_FIX_MIGRATION = "0049_v1_release_fix.sql";
+export const ALLOWED_RELEASE_FIX_MIGRATION = "0050_v1_release_fix.sql";
 
 /** Whether a proposed new migration filename is an allowed release-fix addition. */
 export function isAllowedReleaseFixMigration(filename: string): boolean {

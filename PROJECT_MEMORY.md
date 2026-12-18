@@ -5248,3 +5248,85 @@ connectors require repeated beta demand **and** stable API support, both.
   generation, conflict UX, resolution persistence, stale-client browser torture,
   retry/idempotency semantics. The existing layer is deliberately preserved as
   its groundwork — not deleted, not partially wired.
+
+---
+
+## LIFEOS-CONSENT — External AI consent, server-enforced (2026-12-18)
+
+Branch `beta/external-ai-consent`, from `main` at `6704b2c`. Migration **0049**.
+
+**North star:** *"nothing a person writes reaches another company unless that person said it
+could."*
+
+**What was true before.** With `ANTHROPIC_API_KEY` set, a signed-in person's text went to
+Anthropic the moment they used a Reading or reflection surface. Nobody was asked, there was no
+record of a decision, nothing to revoke, and the interface drew no distinction between work done
+by deterministic code and work sent to a third party. That is what the route was written to do, in
+a build where the key was expected to be absent — which makes it a defect the day the key is set,
+and a deployment decision is not a safe place to leave that implicit.
+
+**One gate, on the server.** `guardCostBearingRoute` → `externalProcessingAllowed` →
+`evaluateConsent` → the provider call, or not. `lib/ai/consent.ts` holds the pure policy and the
+copy; `lib/ai/consent-server.ts` reads `public.ai_consent` **through the caller's own
+`Authorization` header**, so the database and not the code is what makes reading another person's
+consent impossible. There is no server-side ownership check that could be written wrong, because
+there is none.
+
+**Five states, and the distinctions that matter.** `granted` · `no_external_provider` (nothing is
+configured, so nothing can leave — reported separately so it can never be mistaken for a refusal
+the person made) · `no_identity` · `never_asked` · `withheld` · `revoked` · `unreadable`. The
+`undefined`-vs-`null` split — *the read failed* versus *they were never asked* — is carried end to
+end, and the Privacy Center renders the first as "we couldn't check" rather than as an unticked
+box. An "off" a person did not set invites them to tick it believing they are changing something.
+
+**No duplicate source of truth.** Reuses the existing API-route layer, the existing
+`useSyncExternalStore` projection shape (`lib/ai/consentStore.ts`, modelled on
+`subscriptionStore`), and the existing `StoredVector.model` field. `CLIENT_CONTRACT` was
+deliberately **not** bumped: nothing client-visible depends on the consent row.
+
+**Failing closed is cheap by construction.** Every AI task already has a deterministic counterpart
+that the route serves when no key is configured. Refusing costs a better answer, never data or the
+ability to work. The copy says exactly that and never claims the work happened on the person's
+device — it did not; the deterministic answer is computed in the route handler, on the app server,
+and `locus` reports the three places separately for that reason.
+
+**Three defects found by my own gates, not by inspection:**
+
+- **F8** — `cosine` truncated to the shorter of two vectors (`Math.min`), and embedding staleness
+  was keyed on content hash alone. Together those meant a change of `EMBEDDING_MODEL` would
+  silently compare incompatible vectors and never re-embed. Latent rather than active: the one
+  production caller (`StudyPanel`) passes no vectors. Fixed at the root — mismatched lengths score
+  0, retrieval filters to the query's own model, and the index treats a model change as staleness.
+- **F9** — a failed consent write had its own error message wiped by the re-read that followed it,
+  so a person who clicked a privacy control saw the switch spring back and no explanation. Caught
+  by assertion 8.3 of the new suite.
+- **F10** — `globalThis.navigator = { onLine: false }` does not work on Node ≥18; the global is an
+  accessor with no setter and the assignment is silently discarded. Three harnesses do exactly
+  that, so the offline branch of `probeCompatibility` had **no coverage at all**. Fixed with
+  `Object.defineProperty` and documented in place.
+
+**One decision recorded rather than taken silently.** `ai_consent` grants **no DELETE**, so
+withdrawal is a dated flag and not an erasure — there has to be a durable answer to "did I ever
+authorise this, and when did I stop". That is only defensible because the row holds two flags and
+two timestamps and none of the person's writing, and because `on delete cascade` removes it with
+the account. Both are now asserted against a real cluster rather than claimed in a comment.
+
+**Proof.** 43 route assertions (`npm run audit:consent`, provider stubbed at the socket and
+outbound URLs captured) · 67 pure/store assertions (`lib/ai/consent-selftest.ts`) · 8 live-Postgres
+`0049:` assertions. Four mutations, each reverted: disabling the AI route's gate failed **14**
+assertions with `https://api.anthropic.com/v1/messages` in the captured outbound list; removing the
+account-switch reset failed 3; folding an unreadable record as "off" failed 4; and on the
+compatibility side, removing `invalidateCompatibility` on adapter swap and treating offline as
+compatible failed J7 and J12.
+
+**Gates:** `npm test` 6910/6910 across 72 suites, PASS at all five CI clock/TZ combinations ·
+`audit:security` PASS · **rehearsal 229/229 on real PostgreSQL 16.15 + pgvector 0.6.0, genuinely
+run** · `release:export` 14/14 · lint 0 errors · tsc 0 errors · build PASS.
+
+**Not in this sprint, and worth naming:** the rendered consent control has no browser-level
+assertion — the deterministic coverage drives the store and the routes, and the UI is asserted only
+through its data attributes. A Privacy Center smoke is worth adding. Also: CI runs the browser
+smokes with no `TZ` and no `--clock`, so browser-test date determinism is asserted by one pinned
+clock inside one script rather than by the matrix the self-tests get.
+
+**B1 and B2 remain OPEN and untouched. LifeOS remains Late Stage 0.**

@@ -26,6 +26,19 @@ const APPEND_ONLY = new Set([  // no UPDATE policy required
 ]);
 const NO_DELETE = new Set([    // no DELETE policy required
   "account_deletion_requests", "reflections", "retrieval_feedback",
+  // LIFEOS-CONSENT. `ai_consent` records whether a person authorised sending
+  // their writing to an outside service. Withdrawal is a state change — the
+  // flag goes false and `revoked_at` is stamped — not a deletion, so there is
+  // a durable answer to "did I ever authorise this, and when did I stop".
+  //
+  // Omitting the policy is what enforces that: a missing policy is a denial
+  // under RLS, and the table additionally grants no DELETE to `authenticated`.
+  // Nothing is trapped by it. The row holds two flags and two timestamps, none
+  // of the person's writing; the only control it governs is reachable by
+  // flipping a flag; and `user_id references auth.users(id) on delete cascade`
+  // means account deletion removes it, which `scripts/migration-rehearsal.mjs`
+  // proves against a real cluster (068 cascade) rather than asserting here.
+  "ai_consent",
 ]);
 
 /**

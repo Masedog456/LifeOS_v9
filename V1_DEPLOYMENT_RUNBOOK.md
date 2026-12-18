@@ -24,6 +24,24 @@ Names only — never commit values. See `.env.example`.
 | `SUPABASE_SERVICE_ROLE_KEY` | server | billing | **Secret.** Used by the Stripe webhook alone — see the note below. |
 | `APP_URL` | server | optional | Absolute origin for Stripe return URLs. Defaults to the request's own origin. |
 | `NEXT_PUBLIC_REQUIRE_PAID_ACCESS` | public | optional | `"true"` engages the paid-access gate. **Unset = no paywall**, which is the safe default for an existing beta. |
+| `ANTHROPIC_API_KEY` | server | optional | **Secret.** Enables the external AI path. Unset = every AI task is served by its deterministic counterpart. |
+| `ANTHROPIC_MODEL` | server | optional | Model id for the AI route. Not a secret. |
+| `EMBEDDING_PROVIDER_URL` | server | optional | Any OpenAI-compatible `/embeddings` endpoint. Unset = the built-in local lexical embedder. |
+| `EMBEDDING_API_KEY` | server | optional | **Secret.** Credential for the above. |
+| `EMBEDDING_MODEL` | server | optional | Embedding model id. **Changing it invalidates existing vectors** — see below. |
+| `EMBEDDING_DIMENSIONS` | server | optional | Expected vector width. |
+
+These seven were missing from this table until LIFEOS-CONSENT, while
+`.env.example` has documented them since LIFEOS-015. The omission mattered more
+after consent landed, because **whether these keys are set now changes what a
+person is asked**: with none of them set there is no outside service to
+authorize, and the Privacy Center says so rather than offering a switch that
+could do nothing.
+
+Setting `ANTHROPIC_API_KEY` or the three `EMBEDDING_*` variables does **not** by
+itself send anything anywhere. Each external call additionally requires that the
+signed-in person has authorized that processor, which the server checks against
+`public.ai_consent` on every request. See "External AI consent" below.
 
 ### The service-role key (changed in LIFEOS-BILLING)
 
@@ -75,6 +93,40 @@ in `BILLING.md`.
   table enables RLS with `auth.uid()`-scoped policies. Verify with
   `npm run audit:rls` and `npm run release:migrations`.
 
+### External AI consent (migration 0049)
+
+`public.ai_consent` holds, per account, whether that person has authorized
+sending their writing to an outside AI service and to an outside embedding
+service — two separate answers, not one.
+
+What an operator needs to know, and nothing more:
+
+- **Nothing is sent without a positive answer.** The server reads the row
+  itself, through the caller's own session, before every external request.
+  Missing, unreadable, never-answered and withdrawn all resolve to no, and the
+  request is served by the deterministic path instead. The browser cannot
+  assert consent; it is not an input to the decision.
+- **A deployment with no provider keys asks nobody for anything.** The gate
+  short-circuits before it reads the database.
+- **Withdrawal is a flag, not a deletion.** The table grants no DELETE, so a
+  person who turns it off leaves a dated record that they did. Account deletion
+  removes the row through the existing user cascade.
+- **Nothing to configure.** There is no dashboard setting, no feature flag and
+  no default to choose. Applying the migration is the whole of it.
+
+Verified by `npm run audit:consent` (43 assertions against the real route
+handlers with the provider stubbed at the socket) and by the `0049:` block of
+`npm run release:migrations` (8 assertions against a real cluster, including
+two-account isolation and the account-deletion cascade).
+
+**If you change `EMBEDDING_MODEL`,** existing vectors were produced by the old
+one and are not comparable with new ones. LifeOS handles this rather than
+silently mixing them: retrieval only considers vectors whose model matches the
+query's, and the index treats a model change as staleness, so affected items
+re-embed. The visible consequence is that semantic recall is reduced to the
+deterministic lexical path until re-indexing completes — nothing is corrupted
+and nothing is lost, but do not change the model on the morning of a release.
+
 ## Migrations — derive the chain, never retype it
 
 This instruction went stale once: it named a range ending at `0031` while the
@@ -92,12 +144,14 @@ ls supabase/migrations/*.sql | sort     # canonical order IS filename order
 npm run audit:runbook                   # head, count, fix slot, and doc parity
 ```
 
-*Current as of `9b2cb8f` (2026-09-11): **47** migrations, head
-`0047_goal_horizons_lifecycle_history.sql`.* That is an audit **result**, not a
-deployment constant — re-derive it on every release.
+*Current as of LIFEOS-CONSENT (2026-12-18): **49** migrations, head
+`0049_ai_consent.sql`.* That is an audit **result**, not a deployment constant —
+re-derive it on every release. This line has been stale twice (at `0031`, and
+again at `0047` while the chain had reached `0048`), which is why the procedure
+above does not depend on it.
 
 Ordering and safety properties, all verified by `npm run release:migrations`
-(200/200 against Postgres 16 + pgvector as of `9b2cb8f`):
+(229/229 against Postgres 16.15 + pgvector 0.6.0, run 2026-12-18):
 
 - strictly ascending by filename; dense `0001..N` with no gaps or duplicates
 - `CREATE TABLE IF NOT EXISTS` throughout; policies use `DROP POLICY IF EXISTS`
