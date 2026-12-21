@@ -1,7 +1,7 @@
 /** Proposed microsteps, not clinically validated doses. Source evidence stays in guide.ts. */
 import { METHODS } from "./guide";
-export interface GuidedStep { title: string; instruction: string; seconds: number }
-export interface GuidedProgram { id: string; steps: GuidedStep[] }
+export interface GuidedStep { title: string; instruction: string; seconds: number; methodId?: string }
+export interface GuidedProgram { id: string; title?: string; steps: GuidedStep[] }
 const step = (title:string,instruction:string,seconds:number):GuidedStep => ({title,instruction,seconds});
 export const PROGRAMS: GuidedProgram[] = [
  {id:"meditation",steps:[step("Settle","Sit comfortably with support. Let breathing remain natural.",30),step("Choose an anchor","Choose breath, surrounding sounds or contact with your chair.",15),step("Notice and return","Notice wandering. Gently return to your anchor without criticism. An empty mind is not the goal.",300),step("Reorient","Notice the room and decide one reasonable next action.",20)]},
@@ -16,5 +16,21 @@ export const PROGRAMS: GuidedProgram[] = [
  {id:"daylight",steps:[step("Check daylight","If it is still dark, wait until daylight. Use ordinary eye and skin protection.",15),step("Step outside if suitable","Spend some comfortable time outdoors when practical. Never look directly at the sun. This timer is a planning suggestion, not a proven light dose.",120),step("Choose direction","Name one reasonable next action for your morning.",30)]},
  {id:"sleep",steps:[step("Reflect briefly","Notice what helped and what was difficult today.",60),step("Choose tomorrow's next action","Write one reasonable next action; leave the rest for tomorrow.",45),step("Prepare","Put out what you need tomorrow and make your space ready for sleep.",60),step("Wind down","Lower stimulation and allow adequate sleep opportunity. Do not shorten sleep to fit more practice.",120)]},
 ];
-export function programFor(id:string) { return PROGRAMS.find(p=>p.id===id); }
+export const SITTING_CHOICES = ["meditation", "shikantaza", "prayer", "silence"] as const;
+export const DAILY_SESSIONS = [
+ {id:"morning",title:"Morning session",methods:["daylight","self-talk","exercise"]},
+ {id:"midday",title:"Midday session",methods:["breathing","meditation","compassion"]},
+ {id:"evening",title:"Evening session",methods:["reappraisal","silence","sleep"]},
+];
+export function dailyProgram(period:string, sitting="meditation"):GuidedProgram|undefined {
+ const plan=DAILY_SESSIONS.find(p=>p.id===period);
+ if(!plan||!SITTING_CHOICES.some(id=>id===sitting))return undefined;
+ const methods=plan.methods.map(id=>period==="midday"&&id==="meditation"?sitting:id);
+ return {id:`daily-${period}-${sitting}`,title:plan.title,steps:methods.flatMap(id=>PROGRAMS.find(p=>p.id===id)!.steps.map(s=>({...s,methodId:id})))};
+}
+export function programFor(id:string) {
+ const single=PROGRAMS.find(p=>p.id===id);if(single)return single;
+ const match=/^daily-(morning|midday|evening)-(meditation|shikantaza|prayer|silence)$/.exec(id);
+ return match?dailyProgram(match[1],match[2]):undefined;
+}
 export function methodFor(id:string) { return METHODS.find(m=>m.id===id); }

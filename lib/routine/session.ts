@@ -1,9 +1,9 @@
-import { programFor } from "./guidance";
+import { programFor, SITTING_CHOICES } from "./guidance";
 import { isDayKey } from "@/lib/reviews/dates";
 export type TimerPhase = "ready"|"running"|"paused"|"elapsed"|"finished";
 export interface PracticeSession { id:string; programId:string; index:number; phase:TimerPhase; remainingMs:number; deadline?:number; day:string; iteration:number; announced?:string }
 export interface ReminderSettings { enabled:boolean; morning:string; midday:string; evening:string; timezone:string; browserAlerts:boolean }
-export interface GuidedModel { version:1; session?:PracticeSession; reminders:ReminderSettings; dismissed:string[]; notified:string[]; snoozes:Record<string,number> }
+export interface GuidedModel { version:1; sittingChoice?:string; session?:PracticeSession; reminders:ReminderSettings; dismissed:string[]; notified:string[]; snoozes:Record<string,number> }
 export function defaults():GuidedModel { return {version:1,reminders:{enabled:false,morning:"08:00",midday:"13:00",evening:"20:00",timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC",browserAlerts:false},dismissed:[],notified:[],snoozes:{}}; }
 export function remaining(s:PracticeSession,now:number) { return s.phase==="running" ? Math.max(0,(s.deadline??now)-now) : s.remainingMs; }
 export function begin(programId:string,day:string,now:number):PracticeSession {const p=programFor(programId);if(!p)throw Error("Unknown practice");return {id:String(now),programId,index:0,phase:"ready",remainingMs:p.steps[0].seconds*1000,day,iteration:0};}
@@ -15,7 +15,7 @@ export function validTime(s:unknown):s is string {return typeof s==="string"&&/^
 export function validZone(s:unknown):s is string {if(typeof s!=="string")return false;try{new Intl.DateTimeFormat("en",{timeZone:s}).format();return true;}catch{return false;}}
 export function parseModel(raw:string|null):GuidedModel {
  const base=defaults();if(!raw)return base;
- try{const v=JSON.parse(raw);if(!v||v.version!==1)return base;const r=v.reminders??{};
+ try{const v=JSON.parse(raw);if(!v||v.version!==1)return base;const r=v.reminders??{};base.sittingChoice=SITTING_CHOICES.includes(v.sittingChoice)?v.sittingChoice:"meditation";
  base.reminders={enabled:r.enabled===true,morning:validTime(r.morning)?r.morning:base.reminders.morning,midday:validTime(r.midday)?r.midday:base.reminders.midday,evening:validTime(r.evening)?r.evening:base.reminders.evening,timezone:validZone(r.timezone)?r.timezone:base.reminders.timezone,browserAlerts:r.browserAlerts===true};
  for(const field of ["dismissed","notified"] as const)base[field]=Array.isArray(v[field])?v[field].filter((x:unknown)=>typeof x==="string"&&x.length<100).slice(-30):[];
  if(v.snoozes&&typeof v.snoozes==="object")for(const [key,n] of Object.entries(v.snoozes).slice(-30))if(typeof n==="number"&&Number.isFinite(n)&&key.length<100)base.snoozes[key]=n;

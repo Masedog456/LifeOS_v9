@@ -1,5 +1,5 @@
 import { begin,play,pause,remaining,advance,resetStep,parseModel,defaults,dueReminder,clockAt,storageKey,validTime,clearGuidedSettings } from './session';
-import { PROGRAMS,methodFor } from './guidance';
+import { PROGRAMS,methodFor,dailyProgram,SITTING_CHOICES } from './guidance';
 export function runGuidedSessionSelfTests(){
  const results:{name:string;pass:boolean;detail:string}[]=[];
  const check=(name:string,pass:boolean)=>results.push({name,pass,detail:pass?'ok':'failed'});
@@ -42,5 +42,18 @@ export function runGuidedSessionSelfTests(){
  check('DST uses Chicago wall time',clockAt(Date.parse('2027-03-14T11:00:00Z'),'America/Chicago').minute===360);
  check('evening time is 8:30 PM',dueReminder(m,Date.parse('2026-12-22T02:30:00Z'))?.period==='evening');
  check('every guide has evidence and usable microsteps',PROGRAMS.every(p=>methodFor(p.id)&&p.steps.length>=3&&p.steps.every(s=>s.seconds>=5&&s.instruction.length>15)));
+ for(const period of ['morning','midday','evening'])for(const choice of SITTING_CHOICES){
+  const program=dailyProgram(period,choice)!;
+  let cursor=begin(program.id,'2026-12-21',start);
+  const seen:number[]=[];
+  while(cursor.phase!=='finished'){seen.push(cursor.index);cursor=advance(cursor);}
+  check(period+' '+choice+' traverses every composed step exactly once',seen.length===program.steps.length&&new Set(seen).size===seen.length);
+  const restored=parseModel(JSON.stringify({...defaults(),session:{...begin(program.id,'2026-12-21',start),index:program.steps.length-1}})).session;
+  check(period+' '+choice+' restores final step with evidence identity',restored?.index===program.steps.length-1&&program.steps.every(s=>!!methodFor(s.methodId!)));
+ }
+ check('sitting alternatives replace rather than accumulate',SITTING_CHOICES.every(id=>dailyProgram('midday',id)!.steps.filter(s=>s.methodId===id).length===PROGRAMS.find(p=>p.id===id)!.steps.length));
+ check('sitting choice survives reload',parseModel(JSON.stringify({...defaults(),sittingChoice:'prayer'})).sittingChoice==='prayer');
+ check('unknown sitting choice falls back',parseModel(JSON.stringify({...defaults(),sittingChoice:'unknown'})).sittingChoice==='meditation');
+ check('malformed composed program rejected',!dailyProgram('unknown')&&!dailyProgram('midday','unknown'));
  return {results,pass:results.every(r=>r.pass),total:results.length,passed:results.filter(r=>r.pass).length,failed:results.filter(r=>!r.pass).length,ms:0};
 }
