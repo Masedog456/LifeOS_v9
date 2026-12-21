@@ -23,6 +23,7 @@ import { getPinned } from "@/lib/command/recent";
 import { resolveRecord } from "@/lib/command/records";
 import { openQuickCapture } from "@/lib/command/events";
 import FirstRun from "@/components/ux/FirstRun";
+import DailyPracticeCard from "@/components/routine/DailyPracticeCard";
 import TodayInboxCard from "@/components/inbox/TodayInboxCard";
 import TodayCommandCenter from "@/components/today/TodayCommandCenter";
 import TodayPlanCard from "@/components/planning/TodayPlanCard";
@@ -140,6 +141,7 @@ export default function TodayPage() {
               no section could see what another had found. Suggested Next needs
               all of it at once, so all of it is now computed at once. */}
           <TodayCommandCenter />
+          <DailyPracticeCard />
 
           {/* LIFEOS-083 §1.10. Everything below this line is an ENTRY POINT or
               scaffolding, and it used to come first.

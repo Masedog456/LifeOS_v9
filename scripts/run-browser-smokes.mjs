@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const SMOKES = [
+  ["smoke-daily-practice.cjs", 12],
   ["smoke-078-goal-horizons.cjs", 25], ["smoke-079-personal-code.cjs", 25],
   ["smoke-080-capture-intelligence.cjs", 46], ["smoke-081-executive-memory.cjs", 23],
   ["smoke-082-executive-guidance.cjs", 26], ["smoke-083-command-center.cjs", 11],
