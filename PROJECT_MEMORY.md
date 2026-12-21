@@ -23,6 +23,16 @@ pending Product Owner approval).
 
 ## 2. Current Sprint Status
 
+- **2026-12-21 — Free beta and guarded insert ownership:** Owner approved
+  free-beta production access; NEXT_PUBLIC_REQUIRE_PAID_ACCESS is false.
+  Routine adoption and reload persistence were verified in the signed-in UI.
+  Cloud verification found next_actions inserts rejected by RLS: the guarded
+  RPC's JSON population does not apply the auth.uid() column default. Adapter
+  now supplies the authenticated owner explicitly for guarded actions/notes;
+  database ownership policies and invoker permissions remain authoritative.
+  Final live verification is tracked in the private development log.
+
+
 - **2026-12-21 — Daily practice routine:** Added an opt-in Today checklist using
   existing recurring Actions and completion history, plus methods, evidence
   labels, source links and critical limits. No new database schema or AI calls.
@@ -5276,3 +5286,21 @@ connectors require repeated beta demand **and** stable API support, both.
   five existing warnings. Full regression 6854/6854 across 72 suites plus 6/6 harnesses; production build passed; new browser smoke 15/15 (including reload, undo, local midnight, mobile overflow and a fresh browser profile).
 - Open limitations: no separate skip record; concurrent cross-device changes
   retain the existing sync limitations; live cloud/account testing not performed.
+
+
+## Guarded cloud insert fix — 2026-12-21
+
+Production routine adoption exposed an omitted user_id in push_guarded_rows
+payloads. jsonb_populate_record(NULL, payload) supplies NULL for missing columns,
+so the ordinary auth.uid() default cannot run. The adapter now reads its existing
+getUser-based uid helper before each guarded push and supplies that verified id;
+signed-out writes fail before the write RPC. No schema, grants or RLS changes.
+The ownership field is never added to domain objects.
+
+Verification: 6861/6861 assertions across 73 suites plus 6/6 harnesses; new
+owner-enforcing transport regression 7/7. Removing the owner field makes three
+new assertions fail (mutation reverted). Production build and targeted lint pass.
+This transport regression models the server's ownership rejection; it is not an
+independent live database isolation test. Live routine save verification pending
+at commit time; see private release evidence for the final result. Four older,
+independently reproduced week-boundary browser test failures remain open.

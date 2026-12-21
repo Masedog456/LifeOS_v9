@@ -7,8 +7,10 @@
  * insert-or-ignore so history is never rewritten and existing rows are
  * never updated (which RLS forbids anyway).
  *
- * Note: user_id is set by the database default (auth.uid()), so rows are
- * never tagged client-side. This adapter requires an authenticated session
+ * Note: ordinary inserts use the auth.uid() database default; guarded RPC
+ * inserts explicitly carry the authenticated user id because JSON record
+ * population does not apply column defaults. Ownership stays out of the
+ * domain objects. This adapter requires an authenticated session
  * (the persistence facade signs the user in before using it).
  */
 
@@ -789,7 +791,13 @@ export class SupabasePersistenceAdapter implements PersistenceAdapter {
   ): Promise<void> {
     await this.ensureVersions(table, rows.map((r) => r.id));
     const m = this.versionMap(table);
-    const payload = rows.map((r) => ({ ...r, sync_version: (m.get(r.id) ?? 0) + 1 }));
+    // The guarded RPC uses jsonb_populate_record(NULL, payload), which fills
+    // omitted columns with NULL instead of applying auth.uid() defaults. New
+    // actions/notes therefore need the verified session owner explicitly.
+    // RLS remains the authority; a session change still rejects the write.
+    const userId = await this.uid();
+    if (!userId) throw new Error("Sign in to save guarded records to the cloud.");
+    const payload = rows.map((r) => ({ ...r, user_id: userId, sync_version: (m.get(r.id) ?? 0) + 1 }));
 
     let data: GuardedPushResult;
     try {
