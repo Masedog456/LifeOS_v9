@@ -38,6 +38,18 @@ if(!['localhost','127.0.0.1','[::1]'].includes(new URL(BASE).hostname))throw Err
    check(id+' has guided steps',(await guide.innerText()).includes('Step 1 of'));
    await guide.getByRole('button',{name:'Stop practice',exact:true}).click();
   }
+  await guide.getByRole('combobox',{name:'Midday sitting practice',exact:true}).selectOption('prayer');
+  for(const period of ['morning','midday','evening']){
+   await guide.getByRole('button',{name:`Start ${period} session`,exact:true}).click();
+   check(period+' starts whole session timer with one press',await guide.getByRole('button',{name:'Pause timer',exact:true}).isVisible());
+   await guide.getByRole('button',{name:'Pause timer',exact:true}).click();
+   await p.reload();await guide.waitFor();
+   check(period+' session survives reload',await guide.getByRole('button',{name:'Resume timer',exact:true}).isVisible());
+   await guide.getByRole('button',{name:'Skip this practice',exact:true}).click();
+   check(period+' skip reaches next practice without completing action',await p.locator('[aria-label^="Practice checklist for"] input:checked').count()===0&&(await guide.innerText()).includes('nothing was marked complete'));
+   if(period==='midday')check('midday uses chosen prayer rather than stacking sitting practices',(await guide.innerText()).includes('Give thanks')===false&&(await guide.innerText()).includes('Arrive'));
+   await guide.getByRole('button',{name:'Stop practice',exact:true}).click();
+  }
   await guide.getByText('Daily reminder settings',{exact:true}).click();
   await guide.getByLabel('Morning reminder time',{exact:true}).fill('06:00');await guide.getByLabel('Midday reminder time',{exact:true}).fill('12:00');await guide.getByLabel('Evening reminder time',{exact:true}).fill('20:30');
   await guide.getByLabel('Reminder time zone',{exact:true}).fill('America/Chicago');await guide.getByRole('button',{name:'Save time zone',exact:true}).click();await guide.getByRole('checkbox',{name:'Daily in-app reminders',exact:true}).check();
