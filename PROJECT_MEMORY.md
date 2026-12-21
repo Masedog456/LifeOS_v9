@@ -23,6 +23,15 @@ pending Product Owner approval).
 
 ## 2. Current Sprint Status
 
+- **2026-12-21 — Daily practice routine:** Added an opt-in Today checklist using
+  existing recurring Actions and completion history, plus methods, evidence
+  labels, source links and critical limits. No new database schema or AI calls.
+  Adoption is explicit and idempotent; edits and cancelled actions are preserved.
+  Days use the device's local calendar; unchecked days do not require catch-up.
+  There is no separate durable skip record. Spiritual options are voluntary.
+  Validation and deployment status are recorded in the change log below.
+
+
 - Date: 2026-07-18
 - **LIFEOS-025 — Generation 1 Hardening, Coherence & Daily Use: implemented.**
   The capstone sprint: no new reasoning subsystem — the existing product becomes
@@ -982,6 +991,10 @@ scope or order.
 - §8 (Change Log) is append-only — never edit or delete prior entries.
 
 ## 7. Open Questions / Blockers
+
+- Daily practice: code and local validation complete on 2026-12-21; production
+  deployment verification pending. No separate skip record or new cloud schema.
+
 
 - `VISION.md` is a strong provisional draft, not the Product Owner's
   final approved document — needs sign-off.
@@ -5248,3 +5261,18 @@ connectors require repeated beta demand **and** stable API support, both.
   generation, conflict UX, resolution persistence, stale-client browser torture,
   retry/idempotency semantics. The existing layer is deliberately preserved as
   its groundwork — not deleted, not partially wired.
+
+
+## Daily practice change log — 2026-12-21
+
+- Added six editable recurring checklist actions, adopted explicitly from Today.
+- Added focused meditation, gentle breathing, shikantaza, silence, prayer,
+  realistic self-talk, exercise, compassion, reappraisal, light and sleep methods.
+- Separated proposed durations and synthesis from published findings, consensus
+  guidance and religious instruction. Combined routine is untested.
+- Existing local-first and optional account sync paths remain the data owner;
+  no parallel storage, automatic notifications or external AI requests added.
+- Verification: routine store suite 16/16; typecheck clean; lint 0 errors,
+  five existing warnings. Full regression 6854/6854 across 72 suites plus 6/6 harnesses; production build passed; new browser smoke 15/15 (including reload, undo, local midnight, mobile overflow and a fresh browser profile).
+- Open limitations: no separate skip record; concurrent cross-device changes
+  retain the existing sync limitations; live cloud/account testing not performed.

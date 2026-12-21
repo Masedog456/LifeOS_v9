@@ -1,0 +1,55 @@
+/** Local-only browser regression for the opt-in daily routine. */
+const assert = require('node:assert/strict');
+const { chromium } = require('playwright-core');
+const BASE = process.env.BASE || 'http://localhost:3111';
+if (!['localhost', '127.0.0.1', '[::1]'].includes(new URL(BASE).hostname)) throw new Error('Local server required');
+const KEY = 'lifeos.mvp.v1';
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
+  let count = 0;
+  const check = (name, ok) => { assert.ok(ok, name); count++; console.log(`PASS ${name}`); };
+  try {
+    const context = await browser.newContext({ timezoneId: 'America/Chicago', viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    const errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.clock.install({ time: new Date('2026-12-21T23:59:50-06:00') });
+    await page.goto(BASE + '/today');
+    const card = page.getByRole('region', { name: 'Daily practice' });
+    await card.waitFor();
+    const actions = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}').nextActions || [], KEY);
+    check('viewing does not adopt routine', (await actions()).length === 0);
+    await card.getByRole('button', { name: 'Add this routine to my daily actions' }).click();
+    await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).nextActions.length === 6, KEY);
+    check('six canonical recurring actions', (await actions()).every(a => a.recurrence.frequency === 'daily' && a.dueDate === '2026-12-21'));
+    check('six daily checkboxes', await card.getByRole('checkbox').count() === 6);
+    const first = card.getByRole('checkbox').first();
+    await first.check();
+    await page.reload(); await card.waitFor();
+    check('completion persists after reload', await first.isChecked());
+    check('reload never duplicates actions', (await actions()).length === 6);
+    await first.uncheck();
+    check('undo is available', !(await first.isChecked()));
+    await first.check();
+    await page.clock.fastForward(30000);
+    await card.getByLabel('Practice checklist for 2026-12-22').waitFor().catch(() => {});
+    await page.waitForFunction(() => document.querySelector('[aria-label="Practice checklist for 2026-12-22"]'));
+    check('midnight advances local day without reload', !(await first.isChecked()));
+    const completions = await page.evaluate(key => JSON.parse(localStorage.getItem(key)).recurrenceCompletions, KEY);
+    check('midnight preserves yesterday history', completions.length === 1 && completions[0].occurrenceDate === '2026-12-21');
+    await card.getByText('Practice methods, evidence and sources', { exact: true }).click();
+    check('research sources are clickable HTTPS links', await card.locator('a[href^="https://pubmed.ncbi.nlm.nih.gov/"]').count() >= 8);
+    check('prayer is explicitly non-clinical', (await card.locator('#practice-prayer').innerText()).includes('no clinical efficacy claim'));
+    check('mirror element labelled unproven', (await card.locator('#practice-self-talk').innerText()).includes('mirror element unproven'));
+    check('mobile has no horizontal overflow', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.evaluate(key => { const s = JSON.parse(localStorage.getItem(key)); const a = s.nextActions.find(a => a.tags.includes('daily-practice-v1:move')); a.title = 'My edited walk'; a.status = 'cancelled'; localStorage.setItem(key, JSON.stringify(s)); }, KEY);
+    await page.reload(); await card.waitFor();
+    check('edited title survives and cancelled item is disabled', await card.getByRole('checkbox', { name: 'My edited walk' }).isDisabled());
+    const other = await browser.newContext(); const otherPage = await other.newPage();
+    await otherPage.goto(BASE + '/today');
+    const adopt = otherPage.getByRole('button', { name: 'Add this routine to my daily actions' });
+    await adopt.waitFor({ state: 'visible' });
+    check('fresh browser profile starts unadopted', await adopt.isVisible());
+    check('no runtime page errors', errors.length === 0);
+    console.log(`${count}/${count} PASS`);
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });
