@@ -46,7 +46,9 @@ const KEY = 'lifeos.mvp.v1';
     check('edited title survives and cancelled item is disabled', await card.getByRole('checkbox', { name: 'My edited walk' }).isDisabled());
     const other = await browser.newContext(); const otherPage = await other.newPage();
     await otherPage.goto(BASE + '/today');
-    check('fresh browser profile starts unadopted', await otherPage.getByRole('button', { name: 'Add this routine to my daily actions' }).isVisible());
+    const adopt = otherPage.getByRole('button', { name: 'Add this routine to my daily actions' });
+    await adopt.waitFor({ state: 'visible' });
+    check('fresh browser profile starts unadopted', await adopt.isVisible());
     check('no runtime page errors', errors.length === 0);
     console.log(`${count}/${count} PASS`);
   } finally { await browser.close(); }
