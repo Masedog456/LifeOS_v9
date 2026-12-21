@@ -285,7 +285,7 @@ export const view = `<!doctype html>
         ids.slice(i + 1).forEach((w) => edge(L[v], L[w], r)),
       );
     const stop = new Set(
-      "this that the and event events care current first second test new way each added store interests system practice for you how work with this what they about that into use more new ideas idea create build make from have could through over give when can would your life personal using need like want should people every some their them just doing help thing things first like onto think being only after around other time take also there then going them many start app concept program system project online local private".split(
+      "his her hers she him who which where its are was had our any get out has did been not but too those here all something don than still these much such one two said him this that the and event events care current first second test new way each added store interests system practice for you how work with this what they about that into use more new ideas idea create build make from have could through over give when can would your life personal using need like want should people every some their them just doing help thing things first like onto think being only after around other time take also there then going them many start app concept program system project online local private".split(
         " ",
       ),
     );
