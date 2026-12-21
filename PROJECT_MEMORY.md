@@ -23,6 +23,17 @@ pending Product Owner approval).
 
 ## 2. Current Sprint Status
 
+- **2026-12-21 — Guided practices and timers:** Today includes proposed
+  microsteps for eleven practices, explicit start/pause/resume/reset/next/stop,
+  editable step durations and deadline-based reload recovery. Timer expiry never
+  advances a step or marks a checklist item complete. Account-scoped device
+  settings provide optional open-app reminders, snooze/dismiss and explicitly
+  enabled browser alerts/sound. Closed-app reminder delivery is a separately
+  scheduled ChatGPT channel; private schedule details stay in the private log.
+  No new backend table or provider calls. Account-data clearing removes the
+  matching device practice state. Live release verification is tracked privately.
+
+
 - **2026-12-21 — Free beta and guarded insert ownership:** Owner approved
   free-beta production access; NEXT_PUBLIC_REQUIRE_PAID_ACCESS is false.
   Routine adoption and reload persistence were verified in the signed-in UI.
@@ -5304,3 +5315,26 @@ This transport regression models the server's ownership rejection; it is not an
 independent live database isolation test. Live routine save verification pending
 at commit time; see private release evidence for the final result. Four older,
 independently reproduced week-boundary browser test failures remain open.
+
+
+## Guided routine change log — 2026-12-21
+
+Added guided practice catalog and durable device timer state; Today entry point;
+editable open-app reminder windows and time zone; snooze/dismiss; optional generic
+browser alerts with explicit permission and optional sound for the current visit.
+No sensitive practice names appear in native alert text. No background web-push
+claim: Today must remain open for local alerts; elapsed timers reconcile on return.
+Checklist progress remains in existing account Actions/completion storage.
+
+Timer/reminder state uses per-account device keys and is removed when that
+account's data is cleared. Source evidence remains separate from the proposed
+microstep durations. No automatic practice completion or coercive streaks.
+
+Validation: production build and targeted lint PASS; 6890/6890 assertions across
+74 suites plus 6/6 harnesses; browser guide 22/22, daily checklist 15/15 and
+existing one-Today 16/16. Tests cover pause, reload, expiry, no automatic completion,
+snooze, dismissal, denied permission, account reset and mobile overflow. Security
+audit results and live deployment are tracked in the private development log.
+Known limits: device-only timer/settings persistence; browser/OS notification
+permission and background throttling; reminder messages are not app progress
+observations; four pre-existing week-boundary browser failures remain recorded.
