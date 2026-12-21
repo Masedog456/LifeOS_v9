@@ -9,6 +9,19 @@ export default function IdeaAtlas() {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [file, setFile] = useState("");
+  const [paste, setPaste] = useState("");
+  function validate(raw: string) {
+    setFile("");
+    setError("");
+    if (!raw.trim()) return;
+    try {
+      setFile(JSON.stringify(parseSeed(raw)));
+    } catch {
+      setError(
+        "Choose a valid atlas JSON file or paste its complete contents.",
+      );
+    }
+  }
   return (
     <main className="mx-auto max-w-screen-2xl p-3">
       <form
@@ -55,19 +68,33 @@ export default function IdeaAtlas() {
               LifeOS note and may sync or appear in search and backups. Archive
               the import note to remove it from this map.
             </p>
+            <textarea
+              aria-label="Paste private map JSON"
+              placeholder="Paste atlas JSON here or select a file below"
+              rows={3}
+              maxLength={500000}
+              spellCheck={false}
+              autoComplete="off"
+              className="block w-full rounded border p-2"
+              value={paste}
+              onChange={(e) => {
+                setPaste(e.target.value);
+                validate(e.target.value);
+              }}
+            />
             <input
               type="file"
               accept=".json"
               aria-label="Choose private map JSON"
               onChange={async (e) => {
                 const f = e.target.files?.[0];
+                setPaste("");
                 setFile("");
                 setError("");
                 if (!f) return;
                 try {
                   if (f.size > 500000) throw Error();
-                  const data = parseSeed(await f.text());
-                  setFile(JSON.stringify(data));
+                  validate(await f.text());
                 } catch {
                   setError(
                     "Unable to read this map. Choose a valid atlas JSON file.",
@@ -75,6 +102,9 @@ export default function IdeaAtlas() {
                 }
               }}
             />
+            {file && (
+              <p role="status">Map validated · ready for private import</p>
+            )}
             <button
               type="button"
               disabled={!file}
@@ -88,6 +118,7 @@ export default function IdeaAtlas() {
                     fromAiText: true,
                   });
                   setFile("");
+                  setPaste("");
                 }
               }}
             >
