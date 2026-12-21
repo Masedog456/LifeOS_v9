@@ -21,7 +21,8 @@ export const BROWSER_PERMISSIONS: readonly BrowserPermission[] = [
   { name: "Camera", used: false, why: "Not used. Disabled by Permissions-Policy." },
   { name: "Microphone", used: false, why: "Not used. Disabled by Permissions-Policy." },
   { name: "Geolocation", used: false, why: "Not used. Disabled by Permissions-Policy." },
-  { name: "Notifications", used: false, why: "Not used. LifeOS sends no notifications." },
+  { name: "Notifications", used: true, why: "Optional practice alerts while Today is open, only after you enable browser permission. No background push service." },
+  { name: "Audio playback", used: true, why: "Optional gentle timer sound, enabled by you for the current visit." },
 ];
 
 export function usedPermissions(): BrowserPermission[] {

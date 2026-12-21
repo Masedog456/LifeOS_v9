@@ -19,6 +19,7 @@ import type { PersistenceHealth, SyncState } from "@/lib/adapters/types";
 import { reconcileAdoption, snapshotHasData, suppressDeleted } from "@/lib/persistence-reconcile";
 import * as authStore from "@/lib/authStore";
 import { markBootstrap } from "@/lib/security/auth-bootstrap";
+import { clearGuidedSettings } from "@/lib/routine/session";
 import { INTERVIEW_STORAGE_KEY } from "@/lib/interview/session";
 import { STORE_DOMAINS, emptyStoreState } from "@/lib/ux/backup";
 import { purgeConflicts } from "@/lib/sync/conflicts-store";
@@ -283,6 +284,7 @@ export function clearState(): void {
       // leaving it behind would let a fresh start claim a sync that never
       // happened for the new content (LIFEOS-076 §5).
       window.localStorage.removeItem(LAST_SYNC_KEY);
+      clearGuidedSettings(authStore.getAuth().email);
     } catch {
       // no-op
     }

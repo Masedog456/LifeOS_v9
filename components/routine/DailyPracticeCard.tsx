@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import GuidedPractice from "./GuidedPractice";
 import { completeOccurrence, uncompleteOccurrence, useStore } from "@/lib/mvpStore";
 import { todayKey } from "@/lib/reviews/dates";
 import { occursOn, readRule } from "@/lib/time/recurrence";
@@ -47,6 +48,7 @@ export default function DailyPracticeCard() {
       })}
       <Link href="/actions" className="inline-block text-sm underline">Edit routine actions or their schedule</Link>
     </div>}
+    <GuidedPractice />
     <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-300">Minimum day: brief movement, one minute of practice, one next action. Optional items can stay unchecked. Review usefulness and burden after two weeks; change one element at a time.</p>
     <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium">Practice methods, evidence and sources</summary>
       <p className="mt-2 text-xs">Evidence labels apply to the stated outcome and study scope, not every proposed step. The following limits are our critical appraisal unless attributed to a source.</p>
