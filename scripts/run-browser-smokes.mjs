@@ -45,6 +45,7 @@ const SMOKES = [
   ["smoke-102-transparency.cjs", 109], ["smoke-103-follow-through.cjs", 85],
   ["smoke-104-today-surface.cjs", 45], ["smoke-105-lifecycle.cjs", 75],
   ["smoke-106-day-shape.cjs", 14], ["smoke-107-one-today.cjs", 10],
+  ["smoke-108-privacy-consent.cjs", 12],
 ];
 const FAILURE_MARKER = /^\s*(FAIL\b|✗)|\bFAILED\b/m;
 const PER_SCRIPT_TIMEOUT_MS = 420_000;

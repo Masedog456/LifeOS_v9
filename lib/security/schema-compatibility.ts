@@ -49,7 +49,7 @@
 import { CURRENT_STATE_VERSION } from "@/lib/migrations/state-version";
 
 /** The latest migration number this build ships (keep in step with supabase/migrations). */
-export const EXPECTED_MIGRATION_VERSION = 48;   // 0048_billing_subscriptions (LIFEOS-BILLING)
+export const EXPECTED_MIGRATION_VERSION = 49;   // 0049_ai_consent (LIFEOS-CONSENT)
 
 export type CompatMode = "ok" | "read-only" | "upgrade" | "blocked";
 

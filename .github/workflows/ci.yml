@@ -109,7 +109,7 @@ jobs:
       - run: npm ci
       - name: npm audit (all dependencies, fail on high or critical)
         run: npm audit --audit-level=high
-      - name: Security audits (runbook, compat, billing, extract, RLS, secrets, routes, auth, deps)
+      - name: Security audits (runbook, compat, consent, billing, extract, RLS, secrets, routes, auth, deps)
         run: npm run audit:security
       - name: Release audit (static migration and release-model checks)
         run: npm run release:audit

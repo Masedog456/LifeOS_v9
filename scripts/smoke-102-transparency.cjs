@@ -382,6 +382,45 @@ const FAKE_CONFIDENCE = /\b\d{1,3}\s?%|\b0\.\d{2}\b|\bhigh confidence\b/i;
     }
   }
 
+  /*
+   * ---- §9 + LIFEOS-CONSENT: the panel does not claim an outside AI service
+   * was consulted when none was.
+   *
+   * This build has no provider configured, so escalating to AI cannot reach
+   * anybody — the route serves its deterministic counterpart and reports
+   * `source: "mock"`. The composer used to set the "asked AI" flag BEFORE the
+   * request, from the intent to escalate, and never corrected it from what came
+   * back. So an ordinary capture said "Conqify asked AI for help with it" while
+   * nothing had been asked and nothing had left the machine.
+   *
+   * Found by walking the app the way a founder would rather than by a test,
+   * which is why it is pinned here now: the claim is about where a person's
+   * words went, and the whole of §9 is that the panel says what happened.
+   *
+   * Written to be true of ANY escalating sentence, so a change to the escalation
+   * rules weakens it into irrelevance rather than into a false pass — if nothing
+   * escalates, the assertion says so in its detail.
+   */
+  {
+    const ESCALATING = [
+      "Read the Barth chapter on election before Sunday",
+      "I keep saying yes to things I resent by Thursday",
+      "Ask Dana whether the lease renewal is already signed",
+    ];
+    const claimed = [];
+    let sawAsking = 0;
+    for (const text of ESCALATING) {
+      const r = await home(page, text);
+      if (r.state === "ASKING") sawAsking += 1;
+      if (/asked (an outside )?AI/i.test(r.panel)) claimed.push(`${JSON.stringify(text)} → ${JSON.stringify(r.panel.slice(0, 120))}`);
+    }
+    ok("21 §9 + consent the panel never claims an outside AI service was asked when none is configured",
+      claimed.length === 0 && sawAsking > 0,
+      claimed.length ? `claimed AI involvement: ${claimed.join(" | ")}`
+        : sawAsking > 0 ? `${sawAsking}/${ESCALATING.length} sentences escalated, none claimed an outside service`
+          : `NO sentence reached the asking state — the fixture no longer exercises escalation, so this assertion proves nothing`);
+  }
+
   await ctx.close();
   await browser.close();
   const passed = results.filter((r) => r.pass).length;

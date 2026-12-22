@@ -227,7 +227,7 @@ function applyChain(db, files) {
 
 function run() {
   const files = migrationFiles();
-  ok("migration files present", files.length === 48, `found ${files.length} migration files, expected 48`);
+  ok("migration files present", files.length === 49, `found ${files.length} migration files, expected 49`);
 
   // 1) Clean apply 0001 -> 0039 on a fresh database.
   createDbWithAuth("rc_clean");
@@ -239,14 +239,15 @@ function run() {
   // LIFEOS-068's 0042 adds TWO public tables (integration_accounts,
   // integration_oauth_states) and one PRIVATE one, which is not counted here
   // because it is deliberately outside `public` — see the credential checks below.
-  // LIFEOS-BILLING's 0048 adds ONE public table (billing_subscriptions).
-  ok("clean apply 0001->0048 (65 public tables)", tableCount === 65, `got ${tableCount} public tables`);
+  // LIFEOS-BILLING's 0048 adds ONE public table (billing_subscriptions);
+  // LIFEOS-CONSENT's 0049 adds ONE more (ai_consent).
+  ok("clean apply 0001->0049 (66 public tables)", tableCount === 66, `got ${tableCount} public tables`);
 
   // 2) Idempotency: re-apply the whole chain twice more on the same DB.
   applyChain("rc_clean", files);
   applyChain("rc_clean", files);
   const tableCount3 = Number(psql("rc_clean", "select count(*) from pg_tables where schemaname='public';").trim());
-  ok("idempotent x3 (stable table count)", tableCount3 === 65, `after 3x got ${tableCount3}`);
+  ok("idempotent x3 (stable table count)", tableCount3 === 66, `after 3x got ${tableCount3}`);
 
   // 3) RLS enabled on every public table + each has policies.
   const noRls = psql("rc_clean", `select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relrowsecurity=false order by 1;`).trim();
@@ -292,7 +293,7 @@ function run() {
     // exactly the same table count as a clean install — only the number moves as
     // planned migrations add tables. 64 since LIFEOS-068's 0042 added
     // `integration_accounts` and `integration_oauth_states`.
-    ok(`checkpoint upgrade ${id} (through ${through})`, c === 65, `reached ${c} tables`);
+    ok(`checkpoint upgrade ${id} (through ${through})`, c === 66, `reached ${c} tables`);
     psql("postgres", `drop database if exists ${db} with (force);`);
   }
 
@@ -1159,6 +1160,63 @@ function run() {
     ok("061: user B sees none of user A's events", bSeesEvents === "0", `${bSeesEvents} rows`);
     const bSeesCompletions = asB(`select count(*) from public.recurrence_completions;`).trim();
     ok("061: user B sees none of user A's completion history", bSeesCompletions === "0", `${bSeesCompletions} rows`);
+
+    /*
+     * 0049 — ai_consent, proved against the database rather than by reading the
+     * policy text. The chain-wide `auth.uid()` check below says every policy
+     * mentions the right function; these say the right things actually happen.
+     *
+     * This table is the one place in LifeOS where a wrong answer sends a
+     * person's journal to a third party, so "the SQL looks correct" is not the
+     * standard it has to meet.
+     *
+     * Both users are re-created first: the 068 cascade assertions above delete
+     * user A on purpose, to prove that removing an account removes its
+     * credentials. Anything after that point has to re-establish its own
+     * fixtures rather than assume the ones it was handed still exist.
+     */
+    psql("rc_clean", `insert into auth.users(id) values ('${A}'), ('${B}') on conflict do nothing;`);
+    ok("0049: a person can record their own consent",
+      tryA(`insert into public.ai_consent(user_id, external_ai) values ('${A}', true);`));
+    const aSees = asA(`select count(*) from public.ai_consent;`).trim();
+    ok("0049: …and read it back", aSees === "1", `${aSees} rows`);
+    const bSeesConsent = asB(`select count(*) from public.ai_consent;`).trim();
+    ok("0049: user B sees none of user A's consent", bSeesConsent === "0", `${bSeesConsent} rows`);
+    // The `with check` on insert: a row cannot be created in another name.
+    ok("0049: user B cannot record consent AS user A",
+      !((sql) => { try { psql("rc_clean", `set role rc_app; set app.uid='${B}'; ${sql}`); return true; } catch { return false; } })(
+        `insert into public.ai_consent(user_id, external_ai) values ('${A}', true);`));
+    // The `with check` on update: an existing row cannot be moved to another name.
+    ok("0049: a consent row cannot be reassigned to another account",
+      !tryA(`update public.ai_consent set user_id = '${B}' where user_id = '${A}';`));
+    // No DELETE policy, so revocation leaves evidence rather than erasing it.
+    const deletedConsent = asA(`delete from public.ai_consent where user_id = '${A}'; select count(*) from public.ai_consent;`).trim();
+    ok("0049: consent cannot be deleted — revocation is a flag, not an erasure",
+      deletedConsent === "1", `${deletedConsent} rows remain`);
+    // Default-deny: a row created without naming the flags authorizes nothing.
+    asA(`delete from public.ai_consent where false;`);
+    psql("rc_clean", `delete from public.ai_consent where user_id = '${A}';`);
+    ok("0049: a row created without naming the flags authorizes nothing",
+      asA(`insert into public.ai_consent(user_id) values ('${A}');
+           select (external_ai or external_embeddings)::text from public.ai_consent where user_id='${A}';`).trim() === "false");
+    psql("rc_clean", `delete from public.ai_consent where user_id = '${A}';`);
+
+    /*
+     * The other half of "there is no DELETE policy".
+     *
+     * Withholding DELETE is only defensible if the record still goes when the
+     * account does — otherwise it is data a person cannot get rid of. The
+     * audit (`scripts/audit-rls.mjs`) states that `on delete cascade` handles
+     * it; this is the assertion that the cascade is real, on a real cluster,
+     * rather than a sentence in a comment.
+     */
+    psql("rc_clean", `insert into auth.users(id) values ('${A}') on conflict do nothing;`);
+    asA(`insert into public.ai_consent(user_id, external_ai) values ('${A}', true);`);
+    psql("rc_clean", `delete from auth.users where id = '${A}';`);
+    const afterCascade = psql("rc_clean", `select count(*) from public.ai_consent where user_id = '${A}';`).trim();
+    ok("0049: deleting the account removes the consent record (cascade)",
+      afterCascade === "0", `${afterCascade} rows survived account deletion`);
+    psql("rc_clean", `insert into auth.users(id) values ('${A}') on conflict do nothing;`);
 
     asA(`delete from public.events where id is not null;`);
   }

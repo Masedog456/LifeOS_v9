@@ -47,10 +47,26 @@ export function lexicalScore(query: string, text: string): number {
   return Math.min(1, hits / (q.length + 1.5));
 }
 
+/**
+ * Cosine similarity, which REFUSES vectors of different lengths.
+ *
+ * This used to compare `Math.min(a.length, b.length)` dimensions, which looks
+ * defensive and is the opposite. Two vectors of different lengths come from two
+ * different embedding models, and the first 128 components of a 1536-dimension
+ * provider vector have no relationship to the 128 components of a local lexical
+ * one — the dimensions are not the same axes. Truncating produced a number
+ * between 0 and 1 that looked exactly like a similarity score and meant
+ * nothing, which then got blended into the ranking at `SEMANTIC_WEIGHT`.
+ *
+ * Returning 0 is the honest answer: these two things cannot be compared, so
+ * they contribute no evidence. `rankChunks` additionally refuses to pair
+ * vectors from different MODELS even when their lengths happen to agree, which
+ * is the case this length check cannot see.
+ */
 export function cosine(a: number[], b: number[]): number {
-  const n = Math.min(a.length, b.length);
+  if (a.length !== b.length || a.length === 0) return 0;
   let dot = 0, na = 0, nb = 0;
-  for (let i = 0; i < n; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+  for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
   if (na === 0 || nb === 0) return 0;
   return dot / (Math.sqrt(na) * Math.sqrt(nb));
 }
@@ -67,6 +83,15 @@ export interface HybridOptions {
   /** Query embedding; omit for lexical-only (the honest fallback). */
   queryVector?: number[];
   vectors?: StoredVector[];
+  /**
+   * Which model produced `queryVector`.
+   *
+   * Required to use any stored vector: a vector is only comparable with another
+   * from the SAME model, and the stored rows already record which produced
+   * them. Omit it and ranking stays lexical — the honest fallback — rather than
+   * silently comparing across models.
+   */
+  queryModel?: string;
   /** Set false to disable diversity (used by tests to observe raw ranking). */
   diversify?: boolean;
 }
@@ -76,7 +101,24 @@ export interface HybridOptions {
  * first, with tie-breaks by reading order so results are stable.
  */
 export function rankChunks(query: string, chunks: RetrievalChunk[], opts: HybridOptions = {}): RankedChunk[] {
-  const vecById = new Map((opts.vectors ?? []).map((v) => [v.chunkId, v.vector]));
+  /*
+   * Only vectors from the query's own model are eligible.
+   *
+   * A document indexed before a provider change, or indexed locally and then
+   * partly re-indexed against a provider, leaves a store holding vectors from
+   * more than one model. `pendingItems` keys re-indexing on content hash alone,
+   * so those stale rows are never refreshed on their own — the mix is a durable
+   * state, not a transient one, and retrieval has to cope with it rather than
+   * assume it away.
+   *
+   * Filtering here (rather than only length-checking inside `cosine`) catches
+   * the case two models agree on dimension count, where the arithmetic works
+   * and the meaning does not.
+   */
+  const eligible = (opts.vectors ?? []).filter(
+    (v) => opts.queryModel !== undefined && v.model === opts.queryModel,
+  );
+  const vecById = new Map(eligible.map((v) => [v.chunkId, v.vector]));
   const useSemantic = !!opts.queryVector && vecById.size > 0;
 
   const ranked: RankedChunk[] = chunks.map((chunk) => {
