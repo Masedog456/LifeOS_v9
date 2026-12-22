@@ -33,7 +33,7 @@ export default function ReviewHistory() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Review history</h1>
-            <p className="mt-0.5 text-sm text-zinc-500">Your daily reviews. Nothing here is scored — it’s a record of your reflection.</p>
+            <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Your daily reviews. Nothing here is scored — it’s a record of your reflection.</p>
           </div>
           <Link href={`/daily/week/${weekStartKey(today)}`} className="shrink-0 rounded-full border border-black/[.12] px-3 py-1.5 text-xs hover:bg-black/[.04] dark:border-white/[.15] dark:hover:bg-white/[.06]">Weekly rollup →</Link>
         </div>
@@ -46,7 +46,7 @@ export default function ReviewHistory() {
       </header>
 
       {groups.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
           No reviews yet. <Link href="/today/review" className="underline underline-offset-4">Review today →</Link>
         </div>
       ) : (

@@ -39,14 +39,14 @@ export default function HelpDrawer() {
           : open === "glossary" ? (
             <dl className="flex flex-col gap-2.5">
               {TERMS.map((t) => (
-                <div key={t.key} className="text-[13px]"><dt className="font-medium text-zinc-800 dark:text-zinc-100">{t.name}</dt><dd className="text-zinc-500">{t.definition}</dd></div>
+                <div key={t.key} className="text-[13px]"><dt className="font-medium text-zinc-800 dark:text-zinc-100">{t.name}</dt><dd className="text-zinc-500 dark:text-zinc-400">{t.definition}</dd></div>
               ))}
             </dl>
           ) : (
             <div className="flex flex-col gap-4 text-[13px] text-zinc-600 dark:text-zinc-300">
               <div>
                 <p className="font-medium text-zinc-800 dark:text-zinc-100">{HELP_SECTIONS.find((s) => s.id === open)?.title}</p>
-                <p className="mt-1 text-zinc-500">Full guidance lives in <code className="rounded bg-black/[.04] px-1 dark:bg-white/[.06]">{HELP_SECTIONS.find((s) => s.id === open)?.doc}</code>. Use the links in the app or the docs folder for the complete reference.</p>
+                <p className="mt-1 text-zinc-500 dark:text-zinc-400">Full guidance lives in <code className="rounded bg-black/[.04] px-1 text-zinc-600 dark:bg-white/[.06] dark:text-zinc-300">{HELP_SECTIONS.find((s) => s.id === open)?.doc}</code>. Use the links in the app or the docs folder for the complete reference.</p>
               </div>
               {open === "getting-started" && <SampleWorkspacePreview />}
             </div>

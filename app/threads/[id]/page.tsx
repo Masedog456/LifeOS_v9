@@ -61,7 +61,7 @@ export default function ThreadDetailPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Megathread not found.</p>
-        <Link href="/threads" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Megathreads</Link>
+        <Link href="/threads" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Megathreads</Link>
       </main>
     );
   }
@@ -86,47 +86,47 @@ export default function ThreadDetailPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/threads" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Megathreads</Link>
+        <Link href="/threads" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Megathreads</Link>
         <div className="flex items-center gap-4">
           <Link
             href={`/reason?mode=unresolved_synthesis&thread=${thread.id}&q=${encodeURIComponent(`What is unresolved across ${thread.title}?`)}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Reason across this thread →
           </Link>
           <Link
             href={`/decisions?thread=${thread.id}&title=${encodeURIComponent(thread.title)}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Use in a decision →
           </Link>
           <Link
             href={`/formation?thread=${thread.id}&type=open`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Reflect on this thread →
           </Link>
           <Link
             href={`/world?tab=Concepts&name=${encodeURIComponent(thread.title.slice(0, 40))}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Model as a concept →
           </Link>
           <Link
             href={`/dialogue?thread=${thread.id}&topic=${encodeURIComponent(thread.title)}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Investigate in dialogue →
           </Link>
           <Link
             href={`/author?thread=${thread.id}&title=${encodeURIComponent(thread.title)}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Write from this thread →
           </Link>
           <Link
             href={`/research?thread=${thread.id}&title=${encodeURIComponent(thread.title)}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Investigate this thread →
           </Link>
@@ -150,7 +150,7 @@ export default function ThreadDetailPage() {
               <h1 className="text-2xl font-semibold tracking-tight">{thread.title}</h1>
               <button type="button" onClick={() => { setTitle(thread.title); setDescription(thread.description ?? ""); setEditingMeta(true); }} className="shrink-0 text-xs text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200">Edit</button>
             </div>
-            {thread.description && <p className="mt-1 text-sm text-zinc-500">{thread.description}</p>}
+            {thread.description && <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{thread.description}</p>}
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
               <span>Status:</span>
               {STATUSES.map((s) => (
@@ -164,7 +164,7 @@ export default function ThreadDetailPage() {
       {/* Synthesis */}
       <section className="mb-10">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Synthesis</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Synthesis</h2>
           <button type="button" onClick={regenerate} disabled={regenerating} className="rounded-full border border-black/[.12] px-3 py-1 text-xs hover:bg-black/[.04] disabled:opacity-40 dark:border-white/[.15] dark:hover:bg-white/[.06]">
             {regenerating ? "Regenerating…" : thread.synthesis ? "Regenerate" : `Generate (~${est?.calls ?? 1} AI call)`}
           </button>
@@ -199,7 +199,7 @@ export default function ThreadDetailPage() {
             </div>
           </>
         ) : (
-          <p className="text-sm text-zinc-400">No synthesis yet. Generate one from the thread&apos;s members — it cites only existing evidence and never changes your beliefs.</p>
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">No synthesis yet. Generate one from the thread&apos;s members — it cites only existing evidence and never changes your beliefs.</p>
         )}
       </section>
 
@@ -271,7 +271,7 @@ export default function ThreadDetailPage() {
         {showCandidates && (
           <div className="mt-2">
             {candidates.length === 0 ? (
-              <p className="text-sm text-zinc-400">Nothing to suggest here yet.</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">Nothing to suggest here yet.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-black/[.05] dark:divide-white/[.06]">
                 {candidates.map((c) => (

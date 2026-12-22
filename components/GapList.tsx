@@ -15,7 +15,7 @@ const KIND_LABEL: Record<ResearchGapKind, string> = {
 export default function GapList({ gaps }: { gaps: ResearchGap[] }) {
   if (gaps.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+      <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
         No gaps detected right now. As you add questions, evidence, hypotheses, and arguments, unsupported
         claims, missing or contradictory evidence, duplicates, orphan questions, and unresolved hypotheses
         will surface here — never resolved for you, only shown.

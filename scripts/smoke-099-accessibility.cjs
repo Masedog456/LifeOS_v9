@@ -22,7 +22,7 @@
  */
 const { chromium } = require("playwright-core");
 const { world, LONG_TITLE, LONG_PERSON } = require("./fixtures/lifeos-099-world.cjs");
-const { install, BASE, KEY, EXEC, SURFACES } = require("./fixtures/a11y-probe.cjs");
+const { install, BASE, KEY, EXEC, SURFACES, CONTRAST_SURFACES } = require("./fixtures/a11y-probe.cjs");
 
 const results = [];
 const ok = (name, cond, detail = "") => {
@@ -80,16 +80,22 @@ const failures = (page) => page.evaluate(() => {
     ok(`${tag === "light" ? 3 : 4} §5 Today metadata is readable in ${tag}`,
       todayFails.length === 0, todayFails.slice(0, 3).join(" | "));
 
-    // ---- 5. …and so is every other scoped surface, in this theme ----------
-    if (tag === "dark") {
-      let worstSurface = null;
-      for (const [name, url] of SURFACES) {
+    // ---- 5 / 5b. …and so is every other surface, in THIS theme ------------
+    //
+    // This ran in dark only while claiming "in BOTH themes", and over the eight
+    // routes in `SURFACES` while the product has many more. Both halves of that
+    // gap were real: sweeping the wider list found 65 AA failures, all of them
+    // on routes this list did not name — 15 on the weekly review in light alone.
+    // It now runs per theme, over `CONTRAST_SURFACES`.
+    {
+      const bad = [];
+      for (const [name, url] of CONTRAST_SURFACES) {
         await visit(page, url, 1400);
         const f = await failures(page);
-        if (f.length && !worstSurface) worstSurface = `${name}: ${f.slice(0, 2).join(" | ")}`;
+        if (f.length) bad.push(`${name}: ${f.slice(0, 2).join(" | ")}`);
       }
-      ok("5 §5, §10 every scoped surface passes AA in BOTH themes",
-        !worstSurface, worstSurface || "");
+      ok(`${tag === "light" ? "5" : "5b"} §5, §10 every surface passes AA in ${tag}`,
+        bad.length === 0, `${bad.length} surface(s) — ${bad.slice(0, 3).join(" · ")}`);
     }
     await ctx.close();
   }

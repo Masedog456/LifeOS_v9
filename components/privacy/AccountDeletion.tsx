@@ -37,7 +37,7 @@ export default function AccountDeletion() {
       {dstate.stage === "offer-export" && (
         <section className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]" data-deletion-export-offer>
           <h3 className="text-sm font-semibold">Export first?</h3>
-          <p className="mt-1 text-[13px] text-zinc-500">You can download a full copy of everything ({exportableCategories().length} categories) before deleting. This is irreversible after you confirm.</p>
+          <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">You can download a full copy of everything ({exportableCategories().length} categories) before deleting. This is irreversible after you confirm.</p>
           <div className="mt-3 flex flex-wrap gap-2 text-[13px]">
             <Link href="/backup" className="rounded-full bg-zinc-900 px-4 py-1.5 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Export my data</Link>
             <button type="button" onClick={() => send({ type: "export-then-continue" })} className="rounded-full border border-black/[.12] px-4 py-1.5 dark:border-white/[.15]" data-export-then-continue>I&apos;ve exported — continue</button>

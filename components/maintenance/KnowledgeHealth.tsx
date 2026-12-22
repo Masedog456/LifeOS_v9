@@ -20,7 +20,7 @@ export default function KnowledgeHealth() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Knowledge health</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">What might need maintenance. These are counts, not a grade — LifeOS surfaces candidates; you decide what to do.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">What might need maintenance. These are counts, not a grade — LifeOS surfaces candidates; you decide what to do.</p>
       </header>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-health-grid>

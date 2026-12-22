@@ -247,7 +247,7 @@ export default function DecisionAnalysisView({ decision }: { decision: Decision 
       {a.whatWouldChange.length > 0 && <Section title="What would change this decision"><List items={a.whatWouldChange} /></Section>}
       {a.questionsForHuman.length > 0 && <Section title="Questions only you can answer"><List items={a.questionsForHuman} /></Section>}
       {a.flagged && a.flagged.length > 0 && <Section title="Flagged in review"><List items={a.flagged} className="text-amber-700 dark:text-amber-300" /></Section>}
-      {a.limitations.length > 0 && <Section title="Limitations & coverage"><List items={a.limitations} className="text-zinc-500" /></Section>}
+      {a.limitations.length > 0 && <Section title="Limitations & coverage"><List items={a.limitations} className="text-zinc-500 dark:text-zinc-400" /></Section>}
     </div>
   );
 }

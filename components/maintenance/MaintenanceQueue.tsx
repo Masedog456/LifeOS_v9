@@ -33,7 +33,7 @@ export default function MaintenanceQueue() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Review queue</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Everything that may need a maintenance decision — {items.length} item{items.length === 1 ? "" : "s"}. Nothing here changes on its own.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Everything that may need a maintenance decision — {items.length} item{items.length === 1 ? "" : "s"}. Nothing here changes on its own.</p>
       </header>
 
       <div className="mb-4 flex flex-wrap gap-1.5" data-filters>

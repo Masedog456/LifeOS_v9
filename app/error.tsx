@@ -17,7 +17,7 @@ export default function RouteError({ error, reset }: { error: Error & { digest?:
         Your data is safe — every change is saved locally the moment you make it. You can retry this page or head
         back to Daily Home.
       </p>
-      {error.digest && <p className="text-[11px] text-zinc-400">Reference: {error.digest}</p>}
+      {error.digest && <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Reference: {error.digest}</p>}
       <div className="mt-2 flex gap-2">
         <button type="button" onClick={() => reset()} className="rounded-full border border-black/[.12] px-4 py-2 text-sm hover:bg-black/[.04] dark:border-white/[.15] dark:hover:bg-white/[.06]">
           Try again

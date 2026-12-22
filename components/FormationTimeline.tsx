@@ -31,7 +31,7 @@ function dateLabel(iso: string): string {
 export default function FormationTimeline({ items }: { items: FormationTimelineItem[] }) {
   if (items.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+      <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
         Your formation timeline is empty. As you reflect, revise beliefs, decide, and inquire, this fills
         in on its own — a record you read, never edit.
       </p>
@@ -45,7 +45,7 @@ export default function FormationTimeline({ items }: { items: FormationTimelineI
           <>
             <span className="flex items-center gap-2">
               <span className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{KIND_LABEL[item.kind]}</span>
-              <span className="text-[11px] text-zinc-400">{dateLabel(item.at)}</span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{dateLabel(item.at)}</span>
             </span>
             <span className="mt-0.5 block text-sm font-medium text-zinc-900 dark:text-zinc-100">{item.title}</span>
             {item.detail && <span className="mt-0.5 block text-xs text-zinc-500">{item.detail}</span>}

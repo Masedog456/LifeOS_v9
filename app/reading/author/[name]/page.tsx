@@ -39,13 +39,13 @@ export default function AuthorPage() {
     return out;
   }, [state, docs]);
 
-  if (!mounted) return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Loading…</p></main>;
+  if (!mounted) return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Loading…</p></main>;
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <Link href="/reading" className="text-xs text-zinc-500 underline-offset-4 hover:underline">← Reading</Link>
       <h1 className="mt-1 text-2xl font-semibold tracking-tight">{name}</h1>
-      <p className="mt-1 text-sm text-zinc-500">{docs.length} document{docs.length === 1 ? "" : "s"} in your library.</p>
+      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{docs.length} document{docs.length === 1 ? "" : "s"} in your library.</p>
 
       {docs.length === 0 ? (
         <p className="mt-6 text-sm text-zinc-400">No documents by this author.</p>

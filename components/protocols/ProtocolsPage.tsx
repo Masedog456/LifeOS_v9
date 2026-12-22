@@ -51,7 +51,7 @@ export default function ProtocolsPage({ initialId }: { initialId?: string }) {
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Protocols</h1>
-        <p className="mt-1 max-w-2xl text-sm text-zinc-500">
+        <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
           Things you want to remember to do <em>when something happens</em> — not on a schedule.
           Nothing here is timed, tracked, or scored; it is written down so you can find it again.
         </p>
@@ -60,12 +60,12 @@ export default function ProtocolsPage({ initialId }: { initialId?: string }) {
       <section className="mb-6 rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
         <div className="flex flex-col gap-2">
           <div>
-            <label htmlFor="p-when" className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-400">When / if</label>
+            <label htmlFor="p-when" className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">When / if</label>
             <input id="p-when" value={trigger} onChange={(e) => setTrigger(e.target.value)} placeholder="my child is overwhelmed"
               className="w-full rounded-lg border border-black/10 bg-transparent px-3 py-2 text-sm outline-none dark:border-white/12" />
           </div>
           <div>
-            <label htmlFor="p-then" className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Then</label>
+            <label htmlFor="p-then" className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Then</label>
             <input id="p-then" value={response} onChange={(e) => setResponse(e.target.value)} placeholder="give him physical space"
               className="w-full rounded-lg border border-black/10 bg-transparent px-3 py-2 text-sm outline-none dark:border-white/12" />
           </div>
@@ -90,7 +90,7 @@ export default function ProtocolsPage({ initialId }: { initialId?: string }) {
       </div>
 
       {protocols.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:border-white/[.14]">
+        <p className="rounded-xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.14]">
           No protocols yet. Try: <em>when I notice myself procrastinating, work for five minutes</em>.
         </p>
       ) : (
@@ -123,16 +123,16 @@ function Row({ protocol, highlight }: { protocol: Protocol; highlight?: boolean 
       ) : (
         <>
           <p className="text-sm text-zinc-800 dark:text-zinc-100">
-            <span className="text-zinc-500">When</span> {protocol.trigger} <span className="text-zinc-500">→</span> {protocol.response}
+            <span className="text-zinc-500 dark:text-zinc-400">When</span> {protocol.trigger} <span className="text-zinc-500 dark:text-zinc-400">→</span> {protocol.response}
           </p>
           {protocol.reason && <p className="mt-0.5 text-xs text-zinc-500">{protocol.reason}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
             <span className="rounded-full bg-black/[.05] px-1.5 py-0.5 text-zinc-500 dark:bg-white/[.08]">{STATUS_LABEL[protocol.status]}</span>
             {protocol.fromAiText && <span className="rounded-full bg-amber-500/10 px-1.5 py-0.5 text-amber-700 dark:text-amber-300">From AI — kept, not written by you</span>}
-            <button type="button" onClick={() => setEditing(true)} className="text-zinc-500 underline underline-offset-2">Edit</button>
-            {protocol.status !== "active" && <button type="button" onClick={() => setProtocolStatus(protocol.id, "active")} className="text-zinc-500 underline underline-offset-2">Make active</button>}
-            {protocol.status === "active" && <button type="button" onClick={() => setProtocolStatus(protocol.id, "paused")} className="text-zinc-500 underline underline-offset-2">Pause</button>}
-            {protocol.status !== "retired" && <button type="button" onClick={() => setProtocolStatus(protocol.id, "retired")} className="text-zinc-500 underline underline-offset-2">Retire</button>}
+            <button type="button" onClick={() => setEditing(true)} className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">Edit</button>
+            {protocol.status !== "active" && <button type="button" onClick={() => setProtocolStatus(protocol.id, "active")} className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">Make active</button>}
+            {protocol.status === "active" && <button type="button" onClick={() => setProtocolStatus(protocol.id, "paused")} className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">Pause</button>}
+            {protocol.status !== "retired" && <button type="button" onClick={() => setProtocolStatus(protocol.id, "retired")} className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">Retire</button>}
             {!confirmDelete
               ? <button type="button" onClick={() => setConfirmDelete(true)} className="text-rose-600 underline underline-offset-2 dark:text-rose-400">Delete</button>
               : <span className="flex items-center gap-1"><span className="text-rose-600 dark:text-rose-400">Delete permanently?</span>

@@ -42,7 +42,7 @@ export default function InquiryDetailPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Inquiry not found.</p>
-        <Link href="/inquiry" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Inquiry</Link>
+        <Link href="/inquiry" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Inquiry</Link>
       </main>
     );
   }
@@ -72,17 +72,17 @@ export default function InquiryDetailPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/inquiry" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Inquiry</Link>
+        <Link href="/inquiry" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Inquiry</Link>
         <div className="flex items-center gap-3">
           <Link
             href={`/formation?inquiry=${inquiry.id}&type=open`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Reflect →
           </Link>
           <Link
             href={`/threads?seedType=inquiry&seedId=${inquiry.id}&title=${encodeURIComponent(inquiry.question.slice(0, 50))}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Create thread →
           </Link>
@@ -168,7 +168,7 @@ export default function InquiryDetailPage() {
         {showEvolve && (
           <div className="mt-3">
             {addableSources.length === 0 ? (
-              <p className="text-sm text-zinc-400">No further analyzed sources to add.</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">No further analyzed sources to add.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-black/[.05] dark:divide-white/[.06]">
                 {addableSources.map((s) => {

@@ -196,7 +196,7 @@ export default function ThreadSynthesis({ thread }: { thread: Megathread }) {
       )}
 
       {r.limitations.length > 0 && (
-        <Section title="Limitations & coverage"><List items={r.limitations} className="text-zinc-500" /></Section>
+        <Section title="Limitations & coverage"><List items={r.limitations} className="text-zinc-500 dark:text-zinc-400" /></Section>
       )}
     </div>
   );

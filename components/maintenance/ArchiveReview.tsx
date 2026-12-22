@@ -25,7 +25,7 @@ export default function ArchiveReview() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Archive review</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Records that look finished. Archiving is a conscious, reversible choice — nothing is deleted, and you can restore any time.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Records that look finished. Archiving is a conscious, reversible choice — nothing is deleted, and you can restore any time.</p>
       </header>
 
       <section className="mb-6">

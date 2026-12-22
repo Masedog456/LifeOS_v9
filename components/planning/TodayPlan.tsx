@@ -32,7 +32,7 @@ export default function TodayPlan() {
               sources: pinned, in-progress, follow-ups due and returning
               deferrals are all derived. Only assignments are chosen. Each row
               already states which it is; the heading now agrees with them. */}
-          <p className="mt-0.5 text-sm text-zinc-500">
+          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
             {plan.assignedCount > 0
               ? `${plan.assignedCount} you placed here, plus what today's records already say belongs to it.`
               : "What today's records say belongs to it. Place items from the board to lead this list."}
@@ -43,7 +43,7 @@ export default function TodayPlan() {
       </header>
 
       {plan.items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">Nothing planned for today yet. Add items from the board, an action, or the inspector — the plan stays empty until you choose.</p>
+        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">Nothing planned for today yet. Add items from the board, an action, or the inspector — the plan stays empty until you choose.</p>
       ) : (
         <ul className="flex flex-col gap-1.5" aria-label="Today plan">
           {plan.items.map((item) => {

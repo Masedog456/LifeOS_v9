@@ -243,7 +243,7 @@ export default function ReasoningResult({ query }: { query: ReasoningQuery }) {
       {r.alternativeInterpretations.length > 0 && <Section title="Alternative interpretations"><List items={r.alternativeInterpretations} /></Section>}
       {r.questionsForHuman.length > 0 && <Section title="Questions for you"><List items={r.questionsForHuman} /></Section>}
       {r.flagged && r.flagged.length > 0 && <Section title="Flagged in review"><List items={r.flagged} className="text-amber-700 dark:text-amber-300" /></Section>}
-      {r.limitations.length > 0 && <Section title="Limitations & coverage"><List items={r.limitations} className="text-zinc-500" /></Section>}
+      {r.limitations.length > 0 && <Section title="Limitations & coverage"><List items={r.limitations} className="text-zinc-500 dark:text-zinc-400" /></Section>}
     </div>
   );
 }

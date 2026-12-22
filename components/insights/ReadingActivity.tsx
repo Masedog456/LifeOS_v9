@@ -18,7 +18,7 @@ export default function ReadingActivity() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Reading activity</h1><p className="mt-0.5 text-sm text-zinc-500">Recorded reading events in the range. Comprehension is never inferred.</p></header>
+      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Reading activity</h1><p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Recorded reading events in the range. Comprehension is never inferred.</p></header>
       <RangePicker kind={kind} customStart={customStart} customEnd={customEnd} range={range} onChange={setRange} />
       <CoverageNotice />
       <ExportButtons insight="reading" range={range} columns={["metric", "value"]} rows={cards.map(([metric, value]) => ({ metric, value }))} />

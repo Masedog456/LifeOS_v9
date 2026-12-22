@@ -41,7 +41,7 @@ export default function AuthControl() {
           <div role="dialog" aria-label="Some changes haven't synced" data-signout-warning
             className="absolute right-0 top-10 z-50 w-72 rounded-xl border border-black/10 bg-white p-3 text-left shadow-lg dark:border-white/15 dark:bg-zinc-900">
             <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">Some changes haven’t synced yet</p>
-            <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+            <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
               They’re saved on this device, but they aren’t in the cloud — so they won’t be on your other devices.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">

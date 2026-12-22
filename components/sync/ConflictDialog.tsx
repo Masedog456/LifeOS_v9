@@ -55,7 +55,7 @@ export default function ConflictDialog({ conflict, onClose }: { conflict: Record
         className="w-full max-w-lg rounded-t-2xl border border-black/10 bg-white p-5 shadow-xl sm:rounded-2xl dark:border-white/12 dark:bg-zinc-900"
         style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
         <h2 id="conflict-title" className="text-lg font-semibold tracking-tight">Resolve conflict — {conflict.domain}</h2>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           {isDeleteConflict
             ? "This record was deleted on one device and edited on another."
             : "This record was changed on two devices. Choose which version to keep."}

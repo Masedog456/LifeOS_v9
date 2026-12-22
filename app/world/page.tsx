@@ -106,7 +106,7 @@ function WorldWorkspace() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Knowledge</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Your evolving map of what you know — concepts, the relationships between them, reusable
           principles, and the frameworks that organize them. Reviewed by you, always: nothing is added
           silently, and nothing changes a belief for you.

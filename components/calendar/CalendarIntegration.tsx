@@ -65,7 +65,7 @@ export default function CalendarIntegration() {
     <section data-calendar-integration className="flex flex-col gap-4">
       <header>
         <h2 className="text-lg font-semibold tracking-tight">Calendar</h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">
           Bring an external calendar into the same schedule Today already shows — so you keep one
           calendar instead of two.
         </p>
@@ -100,7 +100,7 @@ export default function CalendarIntegration() {
             className="rounded-2xl border border-black/[.08] p-4 dark:border-white/[.10]">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">{provider}</p>
-              <span data-calendar-count className="text-[11px] text-zinc-500">
+              <span data-calendar-count className="text-[11px] text-zinc-500 dark:text-zinc-400">
                 {count} event{count === 1 ? "" : "s"} from this calendar
               </span>
             </div>

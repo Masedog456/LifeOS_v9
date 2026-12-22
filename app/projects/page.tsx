@@ -33,7 +33,7 @@ function ProjectsHome() {
   const goals = useMemo(() => listGoals(state), [state]);
   const workspaces = useMemo(() => activeWorkspaces(state), [state]);
 
-  if (!mounted) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Opening your projects…</p></main>;
+  if (!mounted) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Opening your projects…</p></main>;
 
   const create = () => {
     const t = title.trim();

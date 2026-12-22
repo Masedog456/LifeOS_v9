@@ -44,7 +44,7 @@ export default function InboxPage() {
             : `Inbox clear. You made ${total} decision${total === 1 ? "" : "s"} about what you believe.`}
         </p>
         {total === 0 ? (
-          <Link href="/" className="text-sm text-zinc-500 underline-offset-4 hover:underline">
+          <Link href="/" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">
             Capture a thought →
           </Link>
         ) : (

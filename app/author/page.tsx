@@ -48,7 +48,7 @@ function AuthorWorkspace() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Author</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Turn what you have learned into a book, essay, lecture, course, paper, guide, or a statement of
           your own philosophy. Evidence-first and yours to direct — LifeOS assembles, outlines, and drafts
           one section at a time; it never writes on its own and never invents a citation.

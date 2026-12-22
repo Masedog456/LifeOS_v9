@@ -11,7 +11,7 @@ import { releaseVersions } from "@/lib/release/versions";
 import { gatherEvidence, readinessLine } from "@/lib/release/evidence";
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
-  return <div className="flex justify-between gap-4 py-1.5 text-[13px]"><span className="text-zinc-500">{k}</span><span className="tabular-nums text-zinc-800 dark:text-zinc-100">{v}</span></div>;
+  return <div className="flex justify-between gap-4 py-1.5 text-[13px]"><span className="text-zinc-500 dark:text-zinc-400">{k}</span><span className="tabular-nums text-zinc-800 dark:text-zinc-100">{v}</span></div>;
 }
 
 export default function ReleaseStatus() {
@@ -20,7 +20,7 @@ export default function ReleaseStatus() {
   return (
     <section data-release-status className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
       <h2 className="text-sm font-semibold">Release candidate</h2>
-      <p className="mt-1 text-[13px] text-zinc-500">Version identifiers and the deterministic readiness verdict. Credentialed checks are tracked separately and gate general availability.</p>
+      <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">Version identifiers and the deterministic readiness verdict. Credentialed checks are tracked separately and gate general availability.</p>
       <div className="mt-3 border-t border-black/[.06] pt-2 dark:border-white/[.08]">
         <Row k="Release tag" v={<span data-release-tag>{v.releaseTag}</span>} />
         <Row k="App version" v={v.appVersion} />

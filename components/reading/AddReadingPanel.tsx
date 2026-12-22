@@ -146,7 +146,7 @@ export default function AddReadingPanel({ onDone, onCancel }: { onDone: (id: str
             </button>
           ))}
         </div>
-        <button type="button" onClick={onCancel} className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">Cancel</button>
+        <button type="button" onClick={onCancel} className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">Cancel</button>
       </div>
 
       {dup ? (
@@ -188,7 +188,7 @@ export default function AddReadingPanel({ onDone, onCancel }: { onDone: (id: str
       )}
 
       {status.state !== "idle" && !dup && (
-        <p data-add-status={status.state} className={`mt-3 text-[13px] ${status.state === "failed" ? "text-rose-600 dark:text-rose-400" : status.state === "needs_attention" ? "text-amber-600 dark:text-amber-400" : "text-zinc-500"}`}>
+        <p data-add-status={status.state} className={`mt-3 text-[13px] ${status.state === "failed" ? "text-rose-600 dark:text-rose-400" : status.state === "needs_attention" ? "text-amber-600 dark:text-amber-400" : "text-zinc-500 dark:text-zinc-400"}`}>
           {busy && <span aria-hidden className="mr-1 inline-block animate-pulse">•</span>}
           {status.message ?? status.state}
         </p>

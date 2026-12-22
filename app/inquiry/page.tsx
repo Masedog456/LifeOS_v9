@@ -94,7 +94,7 @@ function InquiryWorkspace() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Inquiry</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Investigate a question through evidence, arguments, objections, and unresolved tensions —
           you decide what to believe.
         </p>

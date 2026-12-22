@@ -18,7 +18,7 @@ export default function MobileCommandTrigger({ onOpenPalette, onOpenCapture }: {
         onClick={onOpenPalette}
         aria-label="Open command palette and search"
         aria-keyshortcuts="Control+K Meta+K"
-        className="flex h-11 flex-1 items-center gap-2 rounded-full border border-black/[.12] px-4 text-sm text-zinc-500 dark:border-white/[.15]"
+        className="flex h-11 flex-1 items-center gap-2 rounded-full border border-black/[.12] px-4 text-sm text-zinc-500 dark:border-white/[.15] dark:text-zinc-400"
       >
         <span aria-hidden>⌕</span> Search or run a command…
       </button>

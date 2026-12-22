@@ -32,7 +32,7 @@ export default function CapacityView() {
           <li key={row.category} data-capacity={row.category} className="flex items-center justify-between gap-3 py-1.5 text-sm">
             <span className="text-zinc-700 dark:text-zinc-200">{CAPACITY_LABEL[row.category]}</span>
             <span className="flex items-center gap-2">
-              <span className={row.exceeded ? "text-amber-600 dark:text-amber-400" : "text-zinc-500"} data-count>{row.exceeded ? capacityMessage(row) : row.count}</span>
+              <span className={row.exceeded ? "text-amber-600 dark:text-amber-400" : "text-zinc-500 dark:text-zinc-400"} data-count>{row.exceeded ? capacityMessage(row) : row.count}</span>
               <input type="number" min={0} value={limits[row.category] ?? ""} onChange={(e) => setLimit(row.category, e.target.value)} placeholder="—" aria-label={`Preferred limit for ${CAPACITY_LABEL[row.category]}`} className="w-14 rounded-md border border-black/10 bg-transparent px-1.5 py-0.5 text-right text-xs dark:border-white/12" />
             </span>
           </li>

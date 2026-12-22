@@ -38,12 +38,22 @@ if(!['localhost','127.0.0.1','[::1]'].includes(new URL(BASE).hostname))throw Err
    check(id+' has guided steps',(await guide.innerText()).includes('Step 1 of'));
    await guide.getByRole('button',{name:'Stop practice',exact:true}).click();
   }
+  // The whole-routine block is a disclosure now: expanded, it was over half of
+  // Today's height on a phone, every day, whether or not anyone was practising.
+  // Idempotent on purpose — `.click()` on an open <summary> would close it, and
+  // the reload inside this loop resets an uncontrolled <details> to closed.
+  const openRoutine = async () => {
+   const d = guide.locator('details[aria-label="Whole daily sessions"]');
+   if (!(await d.evaluate((e) => e.open))) await guide.getByText('Follow your whole routine',{exact:true}).click();
+  };
+  await openRoutine();
   await guide.getByRole('combobox',{name:'Midday sitting practice',exact:true}).selectOption('prayer');
   for(const period of ['morning','midday','evening']){
+   await openRoutine();
    await guide.getByRole('button',{name:`Start ${period} session`,exact:true}).click();
    check(period+' starts whole session timer with one press',await guide.getByRole('button',{name:'Pause timer',exact:true}).isVisible());
    await guide.getByRole('button',{name:'Pause timer',exact:true}).click();
-   await p.reload();await guide.waitFor();
+   await p.reload();await guide.waitFor();await openRoutine();
    check(period+' session survives reload',await guide.getByRole('button',{name:'Resume timer',exact:true}).isVisible());
    await guide.getByRole('button',{name:'Skip this practice',exact:true}).click();
    check(period+' skip reaches next practice without completing action',await p.locator('[aria-label^="Practice checklist for"] input:checked').count()===0&&(await guide.innerText()).includes('nothing was marked complete'));

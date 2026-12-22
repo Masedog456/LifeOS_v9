@@ -56,7 +56,7 @@ export default function CaptureProcessor({ captureId, initialAction }: { capture
   const notesDirty = !!capture && notesDraft !== (capture.processingNotes ?? "");
   useUnsavedGuard(`capture-${captureId}`, rewriteDirty || notesDirty);
 
-  if (!capture) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Capture not found. <Link href="/process" className="underline">Back to inbox</Link></p></main>;
+  if (!capture) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Capture not found. <Link href="/process" className="underline">Back to inbox</Link></p></main>;
 
   const status = captureStatus(capture);
   const links = captureLinks(capture);
@@ -125,7 +125,7 @@ export default function CaptureProcessor({ captureId, initialAction }: { capture
 
         {/* Notes + terminal actions. */}
         <section className="mt-4 rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
-          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Processing notes</label>
+          <label className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Processing notes</label>
           <textarea value={notesDraft} onChange={(e) => setNotesDraft(e.target.value)} onBlur={saveNotes} rows={2} aria-label="Processing notes" className="w-full resize-y rounded-lg border border-black/10 bg-transparent px-3 py-2 text-sm outline-none dark:border-white/12" />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {/* Create a next action from this capture (LIFEOS-036, Feature 15). The
@@ -156,21 +156,21 @@ export default function CaptureProcessor({ captureId, initialAction }: { capture
         </Panel>
         {(capture.sourceContext?.workspaceId || capture.sourceContext?.sessionId || capture.sourceId) && (
           <Panel title="Context">
-            {capture.sourceContext?.workspaceId && (() => { const r = entityRef(ctx, "workspace", capture.sourceContext!.workspaceId!); return <p><Link href={r.href} className="text-sky-600 dark:text-sky-400">{r.title}</Link></p>; })()}
-            {capture.sourceContext?.sessionId && <p className="text-zinc-500">From a session</p>}
-            {capture.sourceId && <p className="text-zinc-500">From a source</p>}
+            {capture.sourceContext?.workspaceId && (() => { const r = entityRef(ctx, "workspace", capture.sourceContext!.workspaceId!); return <p><Link href={r.href} className="text-sky-700 dark:text-sky-400">{r.title}</Link></p>; })()}
+            {capture.sourceContext?.sessionId && <p className="text-zinc-500 dark:text-zinc-400">From a session</p>}
+            {capture.sourceId && <p className="text-zinc-500 dark:text-zinc-400">From a source</p>}
           </Panel>
         )}
-        {links.length > 0 && <Panel title="Links">{links.map((r) => { const ref = entityRef(ctx, r.kind, r.id); return <p key={`${r.kind}:${r.id}`} className="truncate"><Link href={ref.href} className="text-sky-600 dark:text-sky-400">{entityKindLabel(r.kind)}: {ref.title}</Link></p>; })}</Panel>}
+        {links.length > 0 && <Panel title="Links">{links.map((r) => { const ref = entityRef(ctx, r.kind, r.id); return <p key={`${r.kind}:${r.id}`} className="truncate"><Link href={ref.href} className="text-sky-700 dark:text-sky-400">{entityKindLabel(r.kind)}: {ref.title}</Link></p>; })}</Panel>}
         {(lineage.splitFrom || lineage.splitChildren.length > 0 || lineage.mergedFrom.length > 0 || lineage.conversions.length > 0) && (
           <Panel title="Lineage">
-            {lineage.splitFrom && <p><Link href={`/process/${lineage.splitFrom.id}`} className="text-sky-600 dark:text-sky-400">Split from a capture</Link></p>}
-            {lineage.splitChildren.map((c) => <p key={c.id} className="truncate"><Link href={`/process/${c.id}`} className="text-sky-600 dark:text-sky-400">Split → {effectiveText(c).slice(0, 40)}</Link></p>)}
+            {lineage.splitFrom && <p><Link href={`/process/${lineage.splitFrom.id}`} className="text-sky-700 dark:text-sky-400">Split from a capture</Link></p>}
+            {lineage.splitChildren.map((c) => <p key={c.id} className="truncate"><Link href={`/process/${c.id}`} className="text-sky-700 dark:text-sky-400">Split → {effectiveText(c).slice(0, 40)}</Link></p>)}
             {lineage.mergedFrom.map((c) => <p key={c.id} className="truncate">Merged from {effectiveText(c).slice(0, 40)}</p>)}
-            {lineage.conversions.map((r) => { const ref = entityRef(ctx, r.kind, r.id); return <p key={`${r.kind}:${r.id}`} className="truncate"><Link href={ref.href} className="text-sky-600 dark:text-sky-400">→ {entityKindLabel(r.kind)}: {ref.title}</Link></p>; })}
+            {lineage.conversions.map((r) => { const ref = entityRef(ctx, r.kind, r.id); return <p key={`${r.kind}:${r.id}`} className="truncate"><Link href={ref.href} className="text-sky-700 dark:text-sky-400">→ {entityKindLabel(r.kind)}: {ref.title}</Link></p>; })}
           </Panel>
         )}
-        {backlinks.length > 0 && <Panel title="Backlinks">{backlinks.flatMap((g) => g.items).slice(0, 8).map((r) => <p key={`${r.kind}:${r.id}`} className="truncate"><Link href={r.href} className="text-sky-600 dark:text-sky-400">{r.title}</Link></p>)}</Panel>}
+        {backlinks.length > 0 && <Panel title="Backlinks">{backlinks.flatMap((g) => g.items).slice(0, 8).map((r) => <p key={`${r.kind}:${r.id}`} className="truncate"><Link href={r.href} className="text-sky-700 dark:text-sky-400">{r.title}</Link></p>)}</Panel>}
         {nearby.length > 0 && <Panel title="Nearby captures">{nearby.map((c) => <p key={c.id} className="truncate"><Link href={`/process/${c.id}`} className="text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-300">{effectiveText(c).slice(0, 44)}</Link></p>)}</Panel>}
       </aside>
     </main>

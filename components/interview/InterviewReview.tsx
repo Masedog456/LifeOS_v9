@@ -134,7 +134,7 @@ function ProposalCard({
         <span className="rounded-full border border-black/[.12] px-2 py-0.5 text-[11px] text-zinc-600 dark:border-white/[.15] dark:text-zinc-400">
           {CONSTITUTION_KIND_LABEL[proposal.kind]}
         </span>
-        <span className="text-[11px] text-zinc-400">Suggested by Conqify · not yours until you say so</span>
+        <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Suggested by Conqify · not yours until you say so</span>
       </div>
 
       {editing ? (
@@ -223,7 +223,7 @@ function ProposalCard({
           Keep as draft
         </button>
         <button type="button" onClick={() => onSession(setOutcome(session, proposal.id, "dismissed"))}
-          className="text-zinc-500 underline underline-offset-2">
+          className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">
           Dismiss
         </button>
       </div>
@@ -236,7 +236,7 @@ function MakePractical({ elementId, statement }: { elementId: string; statement:
   return (
     <div className="mt-3 rounded-xl border border-black/[.08] p-3 text-xs dark:border-white/[.10]">
       <p className="text-zinc-700 dark:text-zinc-300">Added: “{statement}”</p>
-      <p className="mt-1 text-zinc-500">
+      <p className="mt-1 text-zinc-500 dark:text-zinc-400">
         Make this practical — nothing is created for you, each of these opens the normal flow.
       </p>
       <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
@@ -381,7 +381,7 @@ export default function InterviewReview({
         <button type="button" onClick={onFinish} className="rounded-full bg-zinc-900 px-4 py-1.5 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">
           Finish and clear this interview
         </button>
-        <Link href="/constitution" className="text-zinc-500 underline underline-offset-2">View your Constitution</Link>
+        <Link href="/constitution" className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">View your Constitution</Link>
       </div>
     </>
   );

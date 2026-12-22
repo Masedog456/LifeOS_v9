@@ -162,7 +162,7 @@ export default function DecisionDetailPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Decision not found.</p>
-        <Link href="/decisions" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Decisions</Link>
+        <Link href="/decisions" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Decisions</Link>
       </main>
     );
   }
@@ -227,11 +227,11 @@ export default function DecisionDetailPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <Link href="/decisions" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Decisions</Link>
+      <Link href="/decisions" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Decisions</Link>
 
       <header className="mt-4 mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">{decision.title}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{decision.question}</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{decision.question}</p>
         <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-zinc-400">
           <span>Status:</span>
           {STATUSES.map((s) => (
@@ -324,7 +324,7 @@ export default function DecisionDetailPage() {
       {/* Criteria */}
       <section className="mb-8">
         <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">Criteria ({decision.criteria.length}/{MAX_CRITERIA})</h2>
-        <p className="mb-2 text-xs text-zinc-400">Weights are optional and rough — weighted totals are one perspective, never the answer.</p>
+        <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Weights are optional and rough — weighted totals are one perspective, never the answer.</p>
         <ul className="flex flex-col gap-1.5">
           {decision.criteria.map((c) => (
             <li key={c.id} className="flex items-center gap-2">
@@ -403,13 +403,13 @@ export default function DecisionDetailPage() {
       {/* Analysis */}
       <section className="mb-8">
         <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-400">Analysis</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Analysis</h2>
           <button type="button" onClick={analyze} disabled={running || (est?.tooFewOptions ?? true)} className="rounded-full border border-black/[.12] px-3 py-1 text-xs hover:bg-black/[.04] disabled:opacity-40 dark:border-white/[.15] dark:hover:bg-white/[.06]">
             {running ? "Analyzing…" : confirmExpensive ? "Confirm & run" : decision.analysis ? "Re-run analysis" : `Run analysis (~${est?.calls ?? 1} AI call${(est?.calls ?? 1) === 1 ? "" : "s"})`}
           </button>
         </div>
         {est && (
-          <p className="mb-2 text-xs text-zinc-400">
+          <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
             {est.evidenceCount} evidence items from your records
             {est.tooFewOptions && <span className="ml-2 text-amber-600 dark:text-amber-400">Add at least 2 options first.</span>}
             {est.partial && <span className="ml-2 text-amber-600 dark:text-amber-400">⚠︎ {est.coverageNote}</span>}
@@ -432,7 +432,7 @@ export default function DecisionDetailPage() {
         {decision.analysis ? (
           <DecisionAnalysisView decision={decision} />
         ) : (
-          <p className="text-sm text-zinc-400">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">
             Add options and criteria, then run an analysis grounded in your own records. Works fully
             offline (labeled mock) — with an AI key it reasons more deeply, but it still never chooses.
           </p>
@@ -510,7 +510,7 @@ export default function DecisionDetailPage() {
       </section>
 
       <div className="border-t border-black/[.05] pt-6 dark:border-white/[.06]">
-        <Link href={`/formation?decision=${decision.id}&type=decision_review`} className="text-sm text-zinc-500 underline-offset-4 hover:underline">
+        <Link href={`/formation?decision=${decision.id}&type=decision_review`} className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">
           Reflect on this decision →
         </Link>
       </div>

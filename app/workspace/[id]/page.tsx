@@ -51,7 +51,7 @@ function Dashboard({ id }: { id: string }) {
   const active = activeSession(state);
   const activeHere = active && active.workspaceId === id ? active : undefined;
 
-  if (!mounted) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Opening workspace…</p></main>;
+  if (!mounted) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Opening workspace…</p></main>;
   if (!ws || !dash) {
     return (
       <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
@@ -77,7 +77,7 @@ function Dashboard({ id }: { id: string }) {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
-      <div className="mb-2"><Link href="/workspaces" className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">← Workspaces</Link></div>
+      <div className="mb-2"><Link href="/workspaces" className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300">← Workspaces</Link></div>
       <header className="mb-5">
         <div className="flex items-start justify-between gap-3">
           <div>

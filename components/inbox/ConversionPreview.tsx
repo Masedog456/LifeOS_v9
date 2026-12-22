@@ -110,8 +110,8 @@ export default function ConversionPreview({ capture, onConverted }: { capture: C
           </dl>
           {(preview.context.workspaceId || preview.context.projectId) && (
             <p className="mt-1.5 flex flex-wrap gap-1 text-[10px] text-zinc-400">Context:
-              {preview.context.projectId && (() => { const r = entityRef(ctx, "project", preview.context.projectId!); return <Link href={r.href} className="text-sky-600 dark:text-sky-400">{r.title}</Link>; })()}
-              {preview.context.workspaceId && (() => { const r = entityRef(ctx, "workspace", preview.context.workspaceId!); return <Link href={r.href} className="text-sky-600 dark:text-sky-400">{r.title}</Link>; })()}
+              {preview.context.projectId && (() => { const r = entityRef(ctx, "project", preview.context.projectId!); return <Link href={r.href} className="text-sky-700 dark:text-sky-400">{r.title}</Link>; })()}
+              {preview.context.workspaceId && (() => { const r = entityRef(ctx, "workspace", preview.context.workspaceId!); return <Link href={r.href} className="text-sky-700 dark:text-sky-400">{r.title}</Link>; })()}
             </p>
           )}
           <p className="mt-1.5 text-[11px] text-zinc-500">{preview.remainsOnOriginal}</p>
@@ -120,7 +120,7 @@ export default function ConversionPreview({ capture, onConverted }: { capture: C
 
       {preview && (
         <div className="flex flex-wrap items-center gap-3">
-          <label className="text-[11px] text-zinc-500">Then the capture:
+          <label className="text-[11px] text-zinc-500 dark:text-zinc-400">Then the capture:
             <select value={after} onChange={(e) => setAfter(e.target.value as typeof after)} aria-label="After conversion" className="ml-1 rounded-md border border-black/10 bg-transparent px-1.5 py-1 text-xs dark:border-white/12">
               <option value="processed">Mark processed</option>
               <option value="archive">Archive</option>

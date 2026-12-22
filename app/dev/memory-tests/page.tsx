@@ -32,7 +32,7 @@ export default function MemoryTestsPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Memory self-tests</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Deterministic, fixture-driven assertions for every LIFEOS-026 memory engine — explanation contract, Living Memory, timeline, themes, recommendation explanation, Continue Thinking, reflection prompts, projection purity, and performance.
         </p>
       </header>
@@ -48,7 +48,7 @@ export default function MemoryTestsPage() {
         <p className="font-medium">
           {report.pass ? "✓ All memory self-tests pass" : "✗ Some memory self-tests failed"}
         </p>
-        <p className="mt-1 text-zinc-500">
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">
           {report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms
         </p>
       </div>

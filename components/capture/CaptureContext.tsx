@@ -112,7 +112,7 @@ export default function CaptureContext({
             {s.contextType === "action" && s.strength !== "ambiguous" && (
               /* §12. One line, not three. */
               <div data-context-existing>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   {EXISTING_RECORD_LEAD}{" "}
                   <Link href={`/actions/${s.contextId}`} className="underline underline-offset-2">{s.label}</Link>
                   {/* The disclaimer stays — it is the one thing on this row a
@@ -126,7 +126,7 @@ export default function CaptureContext({
             {/* ---- a person, which is context and never a link (§14) ------ */}
             {s.contextType === "person" && (
               <div data-context-person={s.label}>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
                   <span className="text-zinc-400">{KIND_WORD.person} · </span>
                   <Link href={`/people/${encodeURIComponent(s.label)}`} className="underline underline-offset-2">{s.label}</Link>
                 </p>
@@ -135,7 +135,7 @@ export default function CaptureContext({
                     reason is kept where a reader who wants it can get it. */}
                 <p className="sr-only">{s.reason}</p>
                 {s.ambiguousAlternatives.length > 0 && (
-                  <p data-context-person-ambiguous className="text-[11px] text-zinc-400">
+                  <p data-context-person-ambiguous className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     Conqify also has “{s.ambiguousAlternatives[0].label}”. It cannot tell whether that is the same {s.label}.
                   </p>
                 )}
@@ -145,7 +145,7 @@ export default function CaptureContext({
             {/* ---- a link the user may accept or reject (§25) ------------- */}
             {(s.contextType === "project" || s.contextType === "goal") && s.strength !== "ambiguous" && (
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="text-[11px] text-zinc-400">{KIND_WORD[s.contextType]}</span>
+                <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{KIND_WORD[s.contextType]}</span>
                 <Chip
                   on={isOn(s)}
                   label={s.label}
@@ -156,10 +156,10 @@ export default function CaptureContext({
                     — "“Graduate applications” appears in what you wrote"
                     beside a chip reading "Graduate applications". It is kept for
                     the weaker tiers, where it is the evidence. */}
-                {s.strength !== "exact" && <span className="text-[11px] text-zinc-400">{s.reason}</span>}
+                {s.strength !== "exact" && <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{s.reason}</span>}
                 {/* §13. Inherited, stated as fact — not a second link. */}
                 {s.inheritedGoal && (
-                  <span data-context-inherited={s.inheritedGoal.label} className="text-[11px] text-zinc-400">
+                  <span data-context-inherited={s.inheritedGoal.label} className="text-[11px] text-zinc-500 dark:text-zinc-400">
                     Supports Goal <strong className="font-medium">{s.inheritedGoal.label}</strong>.
                   </span>
                 )}
@@ -169,7 +169,7 @@ export default function CaptureContext({
             {/* ---- several match, so the user chooses (§24) --------------- */}
             {s.strength === "ambiguous" && (
               <div data-context-ambiguous={s.contextType}>
-                <p className="text-[11px] text-zinc-500">{s.reason}</p>
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{s.reason}</p>
                 <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
                   {s.ambiguousAlternatives.map((alt) => (
                     s.contextType === "action" ? (

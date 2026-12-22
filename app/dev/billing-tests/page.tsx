@@ -34,7 +34,7 @@ export default function BillingTestsPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Billing self-tests</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Plan mapping, the entitlement predicate across every Stripe status, the Stripe→canonical projection,
           webhook event routing, and the access-gate policy including its loop-freedom.
         </p>
@@ -49,7 +49,7 @@ export default function BillingTestsPage() {
         className={`mb-4 rounded-2xl border p-4 text-sm ${report.pass ? "border-emerald-500/40 bg-emerald-500/[.06]" : "border-rose-500/40 bg-rose-500/[.06]"}`}
       >
         <p className="font-medium">{report.pass ? "✓ All tests pass" : "✗ Some tests failed"}</p>
-        <p className="mt-1 text-zinc-500">
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">
           {report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms
         </p>
       </div>
