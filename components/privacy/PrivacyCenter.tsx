@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/authStore";
 import { DATA_MAP } from "@/lib/privacy/data-map";
 import { RETENTION_RULES } from "@/lib/privacy/retention";
 import { usedPermissions, unusedPermissions } from "@/lib/privacy/permissions";
+import AiConsentControl from "@/components/privacy/AiConsentControl";
 
 export default function PrivacyCenter() {
   const auth = useAuth();
@@ -32,6 +33,8 @@ export default function PrivacyCenter() {
           ))}
         </ul>
       </section>
+
+      <AiConsentControl />
 
       <section className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
         <h2 className="text-sm font-semibold">Your controls</h2>

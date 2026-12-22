@@ -19,6 +19,12 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   { subject: "export_history", retention: "Metadata only (timestamp, counts, checksum) — no archive contents. Kept 1 year.", onAccountDeletion: "Deleted with the account (cascade)." },
   { subject: "import_history", retention: "Metadata only (timestamp, mode, counts). Kept 1 year.", onAccountDeletion: "Deleted with the account (cascade)." },
   { subject: "account_deletion_requests", retention: "Kept as an audit record of the deletion request itself.", onAccountDeletion: "Marked complete; retained as a minimal security log (no content)." },
+  // LIFEOS-CONSENT. Turning the choice off is recorded as a withdrawal rather
+  // than by erasing the row, so there is a durable answer to "did I ever
+  // authorise this, and when did I stop" — a question only the record can
+  // settle, and the one a person is most likely to ask. It holds no writing:
+  // two flags and two timestamps.
+  { subject: "Outside-AI consent choice", retention: "Two on/off flags and the dates you changed them — none of your writing. Kept until you delete your account; turning it off is recorded as a withdrawal rather than by erasing the record.", onAccountDeletion: "Deleted with the account (cascade)." },
   { subject: "Database backups", retention: "The hosting provider (Supabase/Postgres) may retain point-in-time backups per its policy.", onAccountDeletion: "Purged as those backups roll off; we cannot guarantee instant removal from backups." },
   // LIFEOS-058A: this used to read "until you clear it or sign out", which was
   // not true. Conqify is local-first — signing out detaches remote sync and

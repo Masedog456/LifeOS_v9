@@ -33,11 +33,11 @@ checked. Unverified items are marked, not quietly upgraded.
 | Repository | `Masedog456/LifeOS_v9` |
 | Base SHA | `e1a9bec217b1a39ca2e5f53af2850ea478ba7c2d` (`e1a9bec`, 2026-09-10) `VERIFIED` |
 | Recommended operating mode | **Prove Stage 1 before building Stage 2.** Deploy and verify what exists; do not add product surface. |
-| Date last audited | 2026-09-16 (Stripe paid-subscription infrastructure — see §16) |
+| Date last audited | 2026-12-18 (external AI consent + release-verification closure — see §17) |
 | Open launch blockers | **10** (B9 advanced from *not started* to *built, sandbox-unverified*) |
 | Critical blockers | **2** (B1 production never deployed, B2 two-user isolation unverified live) |
 | Next founder decision | **D1 — Initial commercial wedge / product identity** (§5) |
-| Next engineering action | **BLOCKED — FOUNDER ACTION REQUIRED.** Deployment cannot be performed from an agent session (no Vercel/Supabase credentials; `api.vercel.com` and `api.supabase.com` denied by egress policy). Founder must run the deploy. |
+| Next engineering action | **BLOCKED — FOUNDER ACTION REQUIRED.** Deployment cannot be performed from an agent session (no Vercel/Supabase credentials; `api.vercel.com` and `api.supabase.com` denied by egress policy). Founder must run the deploy, following `V1_FOUNDER_DEPLOYMENT_CHECKLIST.md` — written 2026-12-18 so that every credentialed step is prepared in advance and none has to be improvised. |
 | Next operational action | Run credentialed Stage-1 acceptance, starting auth then two-user isolation (§10) |
 
 **Stage is not upgraded until §2 exit criteria are objectively satisfied.** A large codebase is not
@@ -376,14 +376,14 @@ Status: `NOT RUN` · `PASS` · `FAIL` · `BLOCKED`. Run against **production**, 
 | --- | --- | --- | --- |
 | P1 | Production deployment reachable | **BLOCKED — FOUNDER ACTION** | No credentials; `api.vercel.com` egress-denied (2026-09-11) |
 | P2 | Authentication acceptance | **BLOCKED — FOUNDER ACTION** | Needs live Supabase + magic-link email |
-| P3 | **Two-user isolation matrix** | **BLOCKED (live)** · DB layer **PASS** | Migration rehearsal 200/200 on real Postgres 16 + pgvector: B cannot SELECT/UPDATE/DELETE A's rows; 35 isolation assertions; every policy scopes to `auth.uid()` (2026-09-11) |
+| P3 | **Two-user isolation matrix** | **BLOCKED (live)** · DB layer **PASS** | Migration rehearsal **229/229** on real Postgres 16.15 + pgvector 0.6.0: B cannot SELECT/UPDATE/DELETE A's rows; 35 isolation assertions, now including 8 for `ai_consent` (B sees none of A's, cannot insert as A, cannot reassign a row); every policy scopes to `auth.uid()` (2026-12-18). **Still BLOCKED live — the database layer being right is not the same as two real accounts being verified.** |
 | P4 | Cross-device sync | NOT RUN | `CROSS_DEVICE_INTEGRITY_075.md` exists |
-| P5 | Account deletion | **BLOCKED (live)** · partial | Rehearsal: deleting a user removes integration metadata, pending OAuth states and every credential — no orphaned secret survives (2026-09-11) |
+| P5 | Account deletion | **BLOCKED (live)** · partial | Rehearsal: deleting a user removes integration metadata, pending OAuth states, every credential and (new) the consent record — no orphaned secret or stale authorization survives (2026-12-18) |
 | P6 | Export / data preservation | **PASS (local)** | `release:export` 14/14 — incl. no tokens/secrets in archive, no auth material, clean restore materializes records (2026-09-11) |
 | P7 | Production security headers | **PASS (local build)** | CSP (no `unsafe-eval`, `frame-ancestors 'none'`), HSTS, nosniff, Referrer-Policy, Permissions-Policy, `X-Frame-Options: DENY` (2026-09-11). Re-run against production URL. |
 | P8 | Browser matrix | **PARTIAL** | chromium 141 5/5 flows PASS; **6 real-browser rows (WebKit/Firefox) still MANUAL** (2026-09-11) |
 | P9 | Performance | NOT RUN | blocked by P1 |
-| P10 | Rollback rehearsal | NOT RUN | `BACKUP_AND_RECOVERY.md` exists `VERIFIED` |
+| P10 | Rollback rehearsal | NOT RUN | `BACKUP_AND_RECOVERY.md` exists `VERIFIED`; the founder-facing procedure is now written out in `V1_FOUNDER_DEPLOYMENT_CHECKLIST.md` §11, including the fact that the database does **not** roll back (2026-12-18) |
 | P11 | Production smoke test | **PASS (local build) 14/15** | Only failure is `uses HTTPS` on localhost, which is correct. All header + route + dev-gating checks pass (2026-09-11) |
 | P12 | Deployed route audit | **PASS (local build)** | `release:routes` 25/25; `audit:routes`: 23 `/dev` routes present in build, all gated by production `notFound()`; `/dev/cohesion-tests` → 404 verified (2026-09-11) |
 | P13 | Screen-reader acceptance | **PASS (automated) 22/22** | Incl. focus management, named regions, live-region announcement, single main landmark, **no overflow at 200% zoom**. Manual SR pass still outstanding (2026-09-11) |
@@ -619,5 +619,152 @@ and triageable rather than hidden behind a crash.
 | 2026-09-13 | **F6 investigated — and withdrawn as a misdiagnosis.** A deterministic reproduction was written before any fix, per brief. It showed the runtime gate is present and fires: a database one migration behind gates `goals` and nothing else; an unreadable contract fails closed; a client below `min_client_contract` is refused; a head database gates nothing. F6 had described `evaluateCompatibility()` — a display-only summary — and mistaken it for the write gate. **No speculative protection was added; none was needed.** The real defect found underneath was that the 94 assertions already proving the gate could not be run, so the protection was invisible to every gate and to auditors. Added `npm run audit:compat` (builds the harnesses, runs them, asserts the counts), wired into `audit:security`. Corrected the runbook's false "known gap"; banner-marked the superseded diagnostic that caused it; corrected the module docs on both sides of the confusion. | Reproduction: 4/4 verdicts as predicted. `audit:compat` **4/4** (inject-077 **51/51**, inject-078 **43/43**), runner selftest **6/6**. **Distinguishing:** deleting the consumption point at `persistence.ts:458` fails 8 assertions across both harnesses incl. *"sync is not pretended to succeed"* and *"per-domain decision consumed by the DISPATCHER, not just the UI"*; reverted clean. `audit:runbook` 5/5 · `audit:security` PASS · `release:audit` 17/17 · `release:export` 14/14 · lint/tsc/build PASS. | **Withdrew F6** (not a defect). **Opened and closed F7** (the proof was unrunnable). **B1 and B2 remain OPEN and untouched** — nothing here is a substitute for deploying and exercising two real accounts. | **Stage held at Late Stage 0.** No Stage-1 criterion is met by this work; it removes a false statement from the deploy path, it does not advance the deploy. | None — D1 still open |
 | 2026-09-16 | **Stripe paid-subscription infrastructure** (`launch/stripe-paid-subscriptions`). Stripe-hosted Checkout, a signature-verified webhook, one canonical projection (`billing_subscriptions`, migration **0048**), one entitlement predicate (`hasPaidAccess`), a Customer Portal route, and ONE paid-access boundary at the root layout — off unless `NEXT_PUBLIC_REQUIRE_PAID_ACCESS=true`, so merging does not paywall the beta. Reported 5 architectural collisions before writing code (privileged connection, migration-slot 0048, no SSR auth, local-first vs entitlement, RLS audit shape); resolved each explicitly rather than around. | **178 deterministic assertions** — pure suite 97/97, route harness 81/81 (drives the real handlers and **Stripe's own signature verifier**) — plus **17 live-Postgres forgery checks**. Regression-proved: removing signature verification fails 6 assertions; letting the client name a price fails 1; flipping the `past_due` policy fails 2; disabling the staleness guard fails 2; importing the Stripe client from a client component **fails the build**. `audit:security` PASS (incl. new `audit:billing` 16/16) · `release:audit` 17/17 · **rehearsal 218/218** · `release:routes` 25/25 · `beta:smoke` 14/15 (HTTPS n/a on localhost) · 074 gate 123/145 — unchanged · lint 0 errors · tsc 0 errors · build PASS. | **B9 advanced** to BUILT/UNVERIFIED — not closed: no Stripe account has been contacted. Two defects found by my own gates and fixed in-sprint: (a) `revoke … from public` left Supabase's per-role EXECUTE grants intact, so the billing write functions were callable by `authenticated`; (b) `audit:compat`'s two harnesses hard-coded `/home/user/LifeOS`, so `audit:security` could not pass on any other checkout — a pre-existing break from PR #120, repaired incidentally. | **Stage held at Late Stage 0.** Billing is Stage 3 work; building it advances no Stage-1 criterion, and B1/B2 remain untouched. | None — D1 still open. Entitlement policy for `past_due` (access continues through Stripe's retries) and the 3-day staleness guard are documented decisions, not silent ones. |
 
+| 2026-12-18 | **External AI consent, server-enforced** (`beta/external-ai-consent`) + **release-verification closure**. A person's writing now reaches an outside AI or embedding service only when that person has positively authorized that specific processor, checked by the server against `public.ai_consent` (migration **0049**) through the caller's own RLS context, before every request. Missing, unreadable, never-answered, withdrawn and no-verified-identity all resolve to no, and the deterministic counterpart is served instead. Also repaired, as root causes rather than symptoms: embedding-model changes silently mixing incompatible vectors (`cosine` truncated to the shorter of two lengths; staleness keyed on content hash alone); and the five compatibility scenarios the audit found claimed but unasserted. | **110 behavioural assertions** across the two compatibility harnesses (was 94) + **43** consent-route assertions + **67** pure/store assertions. `npm test` **6910/6910 across 72 suites**, PASS at all five CI clock/TZ combinations incl. DST and leap day. `audit:security` **PASS** (runbook 5/5 · compat 4/4 · consent 43/43 · billing 16/16 · extract 28/28 + 90/90 · RLS 66 tables · secrets · routes · auth · deps). **Rehearsal 229/229 on real Postgres 16.15 + pgvector 0.6.0 — genuinely run, not skipped.** `release:export` 14/14 · lint 0 errors · tsc 0 errors · build PASS. **Distinguishing proof, four mutations, each reverted:** disabling the AI route's gate failed **14** consent assertions with `https://api.anthropic.com/v1/messages` in the captured outbound list; removing the account-switch reset failed 3; folding an unreadable record as "off" failed 4; removing `invalidateCompatibility` on adapter swap and treating offline as compatible failed J7 and J12 respectively. | **No blocker closed.** B1 and B2 remain **OPEN and untouched**. Opened and closed **F8** (retrieval silently comparing vectors from different embedding models — latent, not active: the one production caller passes no vectors). Opened and closed **F9** (a failed consent write had its own error message wiped by the re-read that followed it — found by my own assertion, not by inspection). Recorded **F10** as a note: several harnesses set `globalThis.navigator` by assignment, which Node ≥18 silently discards, so the offline branch of `probeCompatibility` had no coverage at all until this sprint. | **Stage held at Late Stage 0.** This advances no Stage-1 exit criterion. Every one of the seven requires a live system, and nothing here is a substitute for deploying and exercising two real accounts. | None — D1 still open. One decision recorded rather than taken silently: `ai_consent` grants **no DELETE**, so withdrawal is a dated flag and not an erasure. Justified only because the row holds no writing and goes with the account on cascade — both now asserted against a real cluster. |
+
 **Update protocol:** append a row on every change. Never edit history. Move closed blockers to the
 §4 resolved ledger with date and evidence. Re-date §3 rows when re-verified.
+
+---
+
+## 17. External AI consent + release-verification closure — 2026-12-18
+
+Branch `beta/external-ai-consent`, from `main` at `6704b2c`. Two workstreams, one sprint:
+make external AI processing require explicit authorization, and close the release-verification
+gaps the previous audits had left open. Neither touches B1 or B2.
+
+### The problem this existed to solve
+
+LifeOS holds beliefs, journals, religious reflection, health and money. Before this sprint, with
+`ANTHROPIC_API_KEY` set, a signed-in person's text was sent to Anthropic the moment they used a
+Reading or reflection surface. Nobody was asked. There was no record of a decision, nothing to
+revoke, and nothing in the interface that distinguished work done by deterministic code from work
+sent to another company.
+
+That is not a bug in the usual sense — it is what the route was written to do, in a build where
+the key was expected to be absent. It becomes a defect the day the key is set, which is a
+deployment decision and therefore not a safe thing to leave implicit.
+
+### What was built
+
+**One gate, on the server, in front of both external providers.**
+
+```
+guardCostBearingRoute  →  externalProcessingAllowed  →  evaluateConsent  →  provider call
+   (Supabase-verified         (reads public.ai_consent      (pure policy,         (or: not made)
+    user id)                   under the CALLER's own        one decision point)
+                               RLS context)
+```
+
+Design points worth stating, because each was a choice:
+
+- **The browser cannot assert consent.** A client-sent "I consented" is not an input to any
+  function in the gate. The server reads the row itself.
+- **The query runs under the caller's own token.** `loadConsent` builds a Supabase client with the
+  caller's `Authorization` header, so *the database*, not the code, makes reading someone else's
+  consent impossible. There is no server-side ownership check that could be written wrong, because
+  there is no server-side ownership check at all.
+- **A failed read and a never-answered question are different states.** `undefined` (the read
+  failed) and `null` (never asked) are carried separately end to end, and the UI renders the first
+  as "we could not check" rather than as "off". An "off" the person did not set invites them to
+  turn it "on" believing they are changing something.
+- **No new source of truth.** Consent reuses the existing centralized API-route layer, the existing
+  `useSyncExternalStore` projection shape, and the existing `StoredVector.model` field for the
+  embedding-compatibility half. `CLIENT_CONTRACT` was deliberately **not** bumped: nothing
+  client-visible depends on the consent row, and bumping it would have gated unrelated sync domains
+  to no purpose.
+- **Refusing is cheap by construction.** Every AI task already has a deterministic counterpart that
+  the route serves when no key is configured. That is what makes failing closed defensible: it
+  costs a person a better answer, never their data or their ability to work.
+
+### Requirement-by-requirement
+
+| # | Requirement | Where it is enforced | Where it is proved |
+|---|---|---|---|
+| 1 | External AI needs explicit authorization | `app/api/ai/route.ts`, before `callAnthropic` | consent harness §1–§5 |
+| 2 | External embeddings subject to the same control | `app/api/embed/route.ts`, before `callProvider` | consent harness §9 |
+| 3 | The **server** enforces it | `lib/ai/consent-server.ts` — the browser is not consulted | mutation: gate disabled → 14 red, provider URL captured |
+| 4 | Missing / invalid / unreadable / revoked fails closed | `evaluateConsent` ordering | selftest §2 (every refusal reason asserted to refuse) |
+| 5 | Cannot be forged from the browser | no client-supplied verdict is an input; RLS `with check` on insert and update | rehearsal `0049:` — B cannot insert as A, a row cannot be reassigned |
+| 6 | Users can revoke | `POST /api/ai/consent`, Privacy Center control | consent harness §10; selftest §8 |
+| 7 | Account switching never inherits | `applySession` drops the cached view on an email change; the server reads by the caller's own token regardless | selftest §9; harness §7; mutation: reset removed → 3 red |
+| 8 | Signed-out / local-only keep working | gate short-circuits with no provider or no identity; local writes never gated | harness §8; compat harness J1–J5 |
+| 9 | Only necessary information is sent | unchanged — the routes already send the task payload alone | existing route assertions |
+| 10 | Private content excluded from logs | `lib/security/error-class.ts` replaces raw error interpolation with a bounded classification | consent harness §11 |
+| 11 | Embedding-model changes do not corrupt retrieval | `cosine` refuses mismatched lengths; `rankChunks` filters to the query's model; `pendingItems` treats a model change as staleness | reading selftest 13.24a–e; mutation: both reverted → 4 red |
+| 12 | The interface distinguishes the three loci | `locusLabel` is the single copy; routes report `locus` | selftest §5; harness 2.6 |
+
+### Honest limits of this work
+
+- **Nothing here is user-visible protection today**, because no deployment sets a provider key. It
+  protects the first deployment that does.
+- **Requirement 11 was latent, not active.** `StudyPanel` — the only production caller of
+  `askDocument` — passes no vectors at all, so no retrieval was being corrupted. It was a trap set
+  for whoever wired semantic retrieval next, and is now disarmed.
+- **The consent UI has no browser-level assertion.** The deterministic coverage drives the store
+  and the routes; the rendered control is asserted only through its data attributes existing. A
+  browser smoke for the Privacy Center consent section is worth adding and is **not** in this
+  sprint.
+- **The copy has not been read by anyone but me.** It avoids vendor names, SQL and
+  contract internals, and claims only that nothing was sent — never that work happened on the
+  person's device, which would be false, since the deterministic answer is computed in the route
+  handler on the app server. Whether it *reads* well is a founder judgement.
+
+### Release-verification gates — what actually ran
+
+Everything below was executed in this container on 2026-12-18, on the branch head.
+
+| Gate | Result |
+|---|---|
+| `npm test` | **6910/6910 across 72 suites**, harnesses 6/6 |
+| `npm test` × 5 CI clock/TZ combinations | **PASS** at UTC, America/Chicago, New Year's Eve 23:50, DST spring-forward, leap day |
+| `npx tsc --noEmit` | **0 errors** |
+| `npm run lint` | **0 errors**, 5 warnings (all pre-existing, untouched files) |
+| `npm run build` | **PASS** |
+| `npm run audit:security` | **PASS** — runbook 5/5 · compat 4/4 · consent 43/43 · billing 16/16 · extract 28/28 + safe-fetch 90/90 · RLS 66 tables · secrets · routes · auth · deps |
+| `npm run release:migrations` | **229/229 on real PostgreSQL 16.15 + pgvector 0.6.0** |
+| `npm run release:export` | **14/14** |
+
+**On the migration rehearsal specifically.** The previous sprint reported it as *not run* because
+pgvector was unavailable, and correctly refused to call that a pass. This sprint it ran, by
+replicating the CI step (`apt-get install -y postgresql-16-pgvector`, 0.6.0) in the container. The
+script refuses to proceed unless the server offers the real extension — it checks that `vector` is
+a base type and that `<=>` works, so a stand-in domain cannot satisfy it.
+
+### The five previously undocumented compatibility scenarios
+
+Asserted against the **existing** mechanism. No second compatibility path was built.
+
+| Scenario | Assertions |
+|---|---|
+| Local-only operation | compat harness J1–J5: no verdict is made, nothing is gated, every domain still writes locally, **zero database probes**, and nothing is said to a person who has no server |
+| Signed-out operation | the same block, plus consent harness §8 and selftest §10 |
+| Account switching | compat harness J6–J10: the first account's gate does not survive the swap and the second account's writes do not reach the first account's server; selftest §9 for the consent view |
+| Offline recovery | compat harness J11–J16: offline with no cached answer is `unavailable` and not `incompatible`, offline work is durable, reconnecting re-reads and recovers, and the queued work flushes **without a destructive reset** |
+| Unavailable schema contract | already covered by B2–B4 and F1–F5; left as it was |
+
+**F10, worth recording.** The offline assertions were initially green for the wrong reason and then
+red for the right one. `globalThis.navigator = { onLine: false }` does not work on Node ≥18 — the
+global is an accessor with no setter, so the assignment is silently discarded. Three harnesses in
+`scripts/` do exactly that; they happened to be asking for the default, so nothing ever looked
+wrong, and the consequence is that the offline branch of `probeCompatibility` had **no coverage at
+all** before this sprint. Fixed with `Object.defineProperty` and documented in place.
+
+### Deployment path
+
+`V1_FOUNDER_DEPLOYMENT_CHECKLIST.md` is new: every credentialed step prepared in advance, in the
+order it has to happen, with exact variable **names** and no values anywhere. It covers the eleven
+areas the brief named, and says plainly which steps are irreversible (deletion, step 9 — disposable
+accounts only) and which cannot be undone at all (database rollback, step 11). Nothing in it was
+executed. No paid resource is required by any step in it.
+
+The deployment runbook gained the seven AI and embedding variable names it had been missing since
+LIFEOS-015, a section on what the consent gate means for an operator, and corrected dates on two
+"current as of" lines that had gone stale by two migrations.
+
+### Stage verdict
+
+**Stage 1 criteria are NOT met. LifeOS remains Late Stage 0.** Zero of the seven Stage-1 exit
+criteria are satisfied; all seven require a running production system. **B1 and B2 are untouched.**
+What changed is that the work waiting on the founder is now written down rather than improvised,
+and that the first deployment to set a provider key will not send anyone's journal anywhere without
+being asked first.

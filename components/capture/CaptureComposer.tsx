@@ -389,9 +389,25 @@ export default function CaptureComposer({ onFinished, headline = true }: {
     // Escalate only when the rules said they were out of their depth (§11).
     // Failure here is a no-op: the candidates above already stand.
     if (interpretation.escalate) {
-      setAsked(true);
       try {
-        const { result } = await interpretCapture(src, projectTitles);
+        const { result, source } = await interpretCapture(src, projectTitles);
+        /*
+         * Say an outside service was involved only when one actually was.
+         *
+         * This used to be `setAsked(true)` BEFORE the request, set from the
+         * INTENT to escalate and never corrected by what came back. So a build
+         * with no API key — which is every build today, and every signed-out
+         * or unconsented request after LIFEOS-CONSENT — told the person
+         * "Conqify asked AI for help with it" when nothing had been asked and
+         * nothing had left the machine. Found by walking the app as a founder
+         * would, not by a test: three of four ordinary captures said it.
+         *
+         * `source` is the route's own report: "ai" for a real provider call,
+         * "mock" for every other outcome (no key, consent withheld, provider
+         * failed, request never made). A claim about where a person's words
+         * went has to come from what happened, not from what was attempted.
+         */
+        setAsked(source === "ai");
         const extra = validateAiCandidates(result, interpretation.candidates.length);
         if (extra.length > 0) {
           interpretation = mergeAiCandidates(interpretation, extra);
@@ -921,7 +937,8 @@ export default function CaptureComposer({ onFinished, headline = true }: {
 
           {asked && (
             <p className="mt-2 text-[11px] text-zinc-500 dark:text-zinc-400">
-              Part of this didn&apos;t match any rule, so Conqify asked AI for help with it.
+              Part of this didn&apos;t match any rule, so Conqify asked an outside AI service you
+              authorized about it.
             </p>
           )}
         </div>

@@ -147,10 +147,19 @@ export interface GroundedAnswer {
 export async function askDocument(
   doc: ReadingDocument,
   question: string,
-  opts: { queryVector?: number[]; vectors?: StoredVector[]; k?: number } = {},
+  // `queryModel` is carried through rather than defaulted: a stored vector is
+  // only comparable with one from the same model, and a caller that supplies a
+  // query vector without saying which model made it gets lexical ranking. The
+  // alternative — guessing — is how vectors from two models get compared.
+  opts: { queryVector?: number[]; queryModel?: string; vectors?: StoredVector[]; k?: number } = {},
 ): Promise<GroundedAnswer> {
   const chunks = buildRetrievalChunks(doc);
-  const picked = selectEvidence(question, chunks, { queryVector: opts.queryVector, vectors: opts.vectors, k: opts.k });
+  const picked = selectEvidence(question, chunks, {
+    queryVector: opts.queryVector,
+    queryModel: opts.queryModel,
+    vectors: opts.vectors,
+    k: opts.k,
+  });
   if (picked.length === 0) {
     return { answer: "This document doesn't seem to cover that. Try rephrasing, or asking about something in the text.", citations: [], grounded: false, source: "grounded" };
   }

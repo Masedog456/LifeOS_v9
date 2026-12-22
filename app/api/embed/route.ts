@@ -14,6 +14,8 @@
 import { NextResponse } from "next/server";
 import { LOCAL_DIMENSIONS, LOCAL_MODEL, LOCAL_PROVIDER, localEmbed } from "@/lib/embeddings/local";
 import { guardCostBearingRoute, rateLimit } from "@/lib/security/api-auth";
+import { externalProcessingAllowed } from "@/lib/ai/consent-server";
+import { errorClass } from "@/lib/security/error-class";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -109,27 +111,52 @@ export async function POST(request: Request) {
 
   const cfg = providerConfig();
   if (cfg) {
-    try {
-      const vectors = await callProvider(cfg, texts);
-      return NextResponse.json({
-        provider: "http",
-        model: cfg.model,
-        dimensions: cfg.dimensions,
-        source: "provider",
-        vectors,
-      });
-    } catch (e) {
-      // Degrade to local rather than failing the whole indexing run.
-      const reason = e instanceof Error ? e.message : "unknown";
-      console.error(`[embed] provider failed: ${reason}; serving local`);
+    /*
+     * LIFEOS-CONSENT — the same gate the AI route uses, for the same reason.
+     *
+     * An embedding request carries the person's text just as plainly as a
+     * prompt does; that the service returns numbers instead of prose changes
+     * what comes back, not what was sent. So it is authorized separately and
+     * refused the same way: fall through to `localEmbed`, which produces real,
+     * usable vectors on this machine, so a refusal costs retrieval quality and
+     * nothing else.
+     */
+    const verdict = await externalProcessingAllowed({
+      request,
+      processor: "embeddings",
+      providerConfigured: true,
+      userId: guard.userId,
+    });
+    if (verdict.allow) {
+      try {
+        const vectors = await callProvider(cfg, texts);
+        return NextResponse.json({
+          provider: "http",
+          model: cfg.model,
+          dimensions: cfg.dimensions,
+          source: "provider",
+          locus: "external-provider",
+          vectors,
+        });
+      } catch (e) {
+        // Degrade to local rather than failing the whole indexing run. The
+        // classification is loggable; the exception is not — a provider parse
+        // error can embed the source text (see lib/security/error-class.ts).
+        console.error(`[embed] provider failed (${errorClass(e)}); serving local`);
+      }
     }
   }
 
+  // The local embedder runs inside this route, on LifeOS's own server: the text
+  // reached no third party, but it did leave the device, and `app-server` is
+  // the only honest word for that. Calling it "on-device" here would be the
+  // same category of overclaim the consent copy exists to avoid.
   return NextResponse.json({
     provider: LOCAL_PROVIDER,
     model: LOCAL_MODEL,
     dimensions: LOCAL_DIMENSIONS,
     source: "local",
+    locus: "app-server",
     vectors: texts.map(localEmbed),
   });
 }
