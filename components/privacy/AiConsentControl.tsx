@@ -46,7 +46,7 @@ export default function AiConsentControl() {
   return (
     <section className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]" data-ai-consent>
       <h2 className="text-sm font-semibold">Outside AI services</h2>
-      <p className="mt-1 text-sm text-zinc-500">
+      <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
         Most of what Conqify does is worked out by plain, repeatable rules — no model involved. A few
         things can be done better by an outside AI service, and that means sending the words you
         wrote to another company. That never happens unless you turn it on here.
@@ -54,19 +54,19 @@ export default function AiConsentControl() {
 
       <ul className="mt-3 divide-y divide-black/[.05] text-[13px] dark:divide-white/[.06]" data-consent-loci>
         {LOCI.map((l) => (
-          <li key={l} className="py-2 text-zinc-500">{locusLabel(l)}</li>
+          <li key={l} className="py-2 text-zinc-500 dark:text-zinc-400">{locusLabel(l)}</li>
         ))}
       </ul>
 
       {!signedIn && (
-        <p className="mt-3 text-[13px] text-zinc-500" data-consent-signed-out>
+        <p className="mt-3 text-[13px] text-zinc-500 dark:text-zinc-400" data-consent-signed-out>
           You’re not signed in, so nothing can be sent to an outside service — Conqify is working
           entirely from its own reasoning. Signing in is what makes this choice available.
         </p>
       )}
 
       {signedIn && !consent.resolved && (
-        <p className="mt-3 text-[13px] text-zinc-400">Checking your choices…</p>
+        <p className="mt-3 text-[13px] text-zinc-500 dark:text-zinc-400">Checking your choices…</p>
       )}
 
       {signedIn && consent.resolved && !consent.readable && (
@@ -97,12 +97,12 @@ export default function AiConsentControl() {
             onChange={(v) => void setConsent({ externalEmbeddings: v })}
           />
           {!consent.everAsked && (
-            <p className="text-[12px] text-zinc-400" data-consent-never-asked>
+            <p className="text-[12px] text-zinc-500 dark:text-zinc-400" data-consent-never-asked>
               You haven’t made this choice yet. Until you do, nothing is sent.
             </p>
           )}
           {consent.revokedAt && !consent.externalAi && !consent.externalEmbeddings && (
-            <p className="text-[12px] text-zinc-400" data-consent-revoked>
+            <p className="text-[12px] text-zinc-500 dark:text-zinc-400" data-consent-revoked>
               You turned this off. Nothing has been sent since.
             </p>
           )}
@@ -127,7 +127,7 @@ function Row({
     return (
       <div className="text-[13px]" data-consent-unavailable={testId}>
         <span className="font-medium text-zinc-800 dark:text-zinc-100">{label}</span>
-        <p className="mt-0.5 text-zinc-500">
+        <p className="mt-0.5 text-zinc-500 dark:text-zinc-400">
           Not available in this version — there is no outside service set up, so nothing can be sent.
         </p>
       </div>
@@ -146,7 +146,7 @@ function Row({
       <span>
         <span className="font-medium text-zinc-800 dark:text-zinc-100">{label}</span>
         <br />
-        <span className="text-zinc-500">{help}</span>
+        <span className="text-zinc-500 dark:text-zinc-400">{help}</span>
       </span>
     </label>
   );

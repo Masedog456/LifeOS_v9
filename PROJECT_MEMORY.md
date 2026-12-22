@@ -5286,6 +5286,55 @@ connectors require repeated beta demand **and** stable API support, both.
 
 ---
 
+## Consent control, asserted in a browser — 2026-12-22
+
+The gap this branch recorded against itself — *"the rendered consent control has
+no browser-level assertion … a Privacy Center smoke is worth adding"* — is now
+`scripts/smoke-108-privacy-consent.cjs`, 18 assertions, registered in the runner.
+
+**What it can reach, and what it cannot.** `signedIn` comes from Supabase, which
+a smoke build does not configure, so the browser cannot reach the signed-in
+branches at all. That bounds this suite to the signed-out, provider-unconfigured
+path — which is not the leftover case but the default every new install and
+every signed-out visitor lands on, and the one where a mistake is worst: a
+toggle rendered there would invite a decision the server refuses anyway
+(`10.3 the server refuses a signed-out caller regardless of the view`). The
+signed-in branches stay covered by the deterministic store suite alone. The gap
+is narrowed, not closed; closing it needs a configured project, which is B1/B2.
+
+It also asserts that loading the consent screen sends **no request off this
+machine** — worth stating rather than assuming, on the one page whose subject is
+that nothing leaves without permission.
+
+**Distinguishing proof, and what the first attempt taught.** Removing the
+`signedIn` guard from the render produced no toggle and the suite stayed green:
+the signed-out path is guarded TWICE, because `refreshConsent` is itself gated
+on `signedIn`, so `consent.resolved` never becomes true and the second guard
+holds. Defence in depth, found by a mutation failing to bite. Rendering a switch
+past every guard fails four assertions across both viewports and after a reload.
+Restored.
+
+**One assertion had to be narrowed before it was right.** A section-wide regex
+for "a choice was already made" matched the locus label *"Sent to an outside AI
+service you authorized"* — a definition of that destination, not a report about
+anyone. It now reads the status copy with the loci list removed. Same false
+positive that smoke-083's urgency check needed narrowing for.
+
+**Contrast on the new surface.** `AiConsentControl.tsx` is new on this branch, so
+the convergence on `text-zinc-500 dark:text-zinc-400` never touched it: eight
+class attributes were a bare `text-zinc-400` (2.54:1 on the paper background) or
+a `text-zinc-500` with no dark variant (4.08:1 in dark). Both now follow the
+convention. Measured on the rendered page with the canvas doing the lab()->sRGB
+conversion: **4.67:1 light, 7.51:1 dark**, against 4.08:1 before in dark. A first
+measurement that parsed `lab(...)` as if it were RGB reported 17.89 and 1.16 and
+was discarded as invalid rather than believed. The three signed-in-only
+paragraphs were changed by the same rule but cannot be rendered in this harness,
+so they are verified by the rule and not by measurement.
+
+**Still open:** `/privacy` is not in `CONTRAST_SURFACES` on the accessibility
+branch, so this surface would have shipped unswept even after that work merges.
+Adding it belongs with whichever of the two lands second.
+
 ## Consent integration onto current main — 2026-12-22
 
 `beta/external-ai-consent` (PR #125) and `fix/ai-safe-error-logging-20261216`
