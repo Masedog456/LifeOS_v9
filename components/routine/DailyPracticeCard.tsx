@@ -20,10 +20,8 @@ export default function DailyPracticeCard() {
     return () => { clearInterval(timer); window.removeEventListener("focus", refresh); document.removeEventListener("visibilitychange", refresh); };
   }, []);
   const installed = ROUTINE_STEPS.filter(s => routineAction(state, s.id)).length;
-  return <section aria-labelledby="daily-practice-title" className="rounded-2xl border border-black/[.08] p-4 dark:border-white/[.10]">
+  return <section aria-labelledby="daily-practice-title" className="rounded-2xl border border-black/[.08] p-3 dark:border-white/[.10]">
     <h2 id="daily-practice-title" className="text-base font-semibold">Daily practice</h2>
-    <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">A small routine for attention, movement, connection and rest. Choose what helps; leave anything unchecked without catching up.</p>
-    <p className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">The combination is untested. Durations are starting proposals. Spiritual meaning and scientific evidence are separate.</p>
     {installed < ROUTINE_STEPS.length && <button type="button" className="mt-3 rounded-full border px-3 py-2 text-sm" onClick={() => setMessage(`Added ${installDailyRoutine()} daily actions. You can edit them in Actions.`)}>{installed ? "Add missing routine items" : "Add this routine to my daily actions"}</button>}
     <p role="status" className="text-xs">{message}</p>
     {installed > 0 && <div className="mt-3 space-y-3" aria-label={`Practice checklist for ${day}`}>
@@ -49,8 +47,8 @@ export default function DailyPracticeCard() {
       <Link href="/actions" className="inline-block text-sm underline">Edit routine actions or their schedule</Link>
     </div>}
     <GuidedPractice />
-    <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-300">Minimum day: brief movement, one minute of practice, one next action. Optional items can stay unchecked. Review usefulness and burden after two weeks; change one element at a time.</p>
     <details className="mt-3 text-sm"><summary className="cursor-pointer font-medium">Practice methods, evidence and sources</summary>
+      <p className="mt-2 text-xs text-zinc-600 dark:text-zinc-300">A small routine for attention, movement, connection and rest. Choose what helps; optional items can stay unchecked. Minimum day: brief movement, one minute of practice, one next action. Review usefulness and burden after two weeks. The combination is untested; durations are starting proposals. Spiritual meaning and scientific evidence are separate.</p>
       <p className="mt-2 text-xs">Evidence labels apply to the stated outcome and study scope, not every proposed step. The following limits are our critical appraisal unless attributed to a source.</p>
       {METHODS.map(m => <article key={m.id} id={`practice-${m.id}`} className="mt-4">
         <h3 className="font-medium">{m.title}</h3><p className="text-xs font-medium text-zinc-600 dark:text-zinc-300">{m.evidence}</p>

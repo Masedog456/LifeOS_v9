@@ -13,6 +13,7 @@ if(!['localhost','127.0.0.1','[::1]'].includes(new URL(BASE).hostname))throw Err
   await p.goto(BASE+'/today');const guide=p.getByRole('region',{name:'Guided practice and timers',exact:true});await guide.waitFor();
   check('notification permission is never requested on load',await p.evaluate(()=>window.permissionRequests===0));
   await p.getByRole('button',{name:'Add this routine to my daily actions',exact:true}).click();
+  await guide.getByText('Single practice and session options',{exact:true}).click();
   await guide.getByRole('button',{name:'Begin practice',exact:true}).click();
   check('first step gives specific instruction',(await guide.innerText()).includes('Let breathing remain natural'));
   await guide.getByRole('spinbutton',{name:'Step duration in seconds',exact:true}).fill('5');
@@ -33,6 +34,7 @@ if(!['localhost','127.0.0.1','[::1]'].includes(new URL(BASE).hostname))throw Err
   await guide.getByRole('button',{name:'Reset step',exact:true}).click();
   check('reset uses proposed step duration',(await guide.getByRole('spinbutton',{name:'Step duration in seconds',exact:true}).inputValue())==='15');
   await guide.getByRole('button',{name:'Stop practice',exact:true}).click();
+  await guide.getByText('Single practice and session options',{exact:true}).click();
   for(const id of ['prayer','shikantaza','exercise','self-talk']){
    await guide.getByRole('combobox',{name:'Guided practice',exact:true}).selectOption(id);await guide.getByRole('button',{name:'Begin practice',exact:true}).click();
    check(id+' has guided steps',(await guide.innerText()).includes('Step 1 of'));
@@ -65,6 +67,7 @@ if(!['localhost','127.0.0.1','[::1]'].includes(new URL(BASE).hostname))throw Err
   await guide.getByText('Daily reminder settings',{exact:true}).click();await guide.getByRole('button',{name:'Enable optional browser alerts',exact:true}).click();
   check('denied browser permission keeps in-app prompts',(await guide.innerText()).includes('In-app prompts still work')&&await p.evaluate(()=>window.permissionRequests===1));
   check('closed-app limits are visible',(await guide.innerText()).includes('cannot ring with the app closed'));
+  await guide.getByText('Single practice and session options',{exact:true}).click();
   await guide.getByRole('button',{name:'Begin practice',exact:true}).click();
   await p.evaluate(()=>{const key='lifeos.guided-practice.v1:local';localStorage.removeItem(key);window.dispatchEvent(new CustomEvent('lifeos-guided-reset',{detail:key}));});
   check('account reset stops guidance and reminders',await guide.getByRole('button',{name:'Begin practice',exact:true}).isEnabled()&&!(await guide.getByRole('checkbox',{name:'Daily in-app reminders',exact:true}).isChecked()));

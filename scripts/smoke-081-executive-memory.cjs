@@ -17,6 +17,7 @@
  * Run against a production build on :3111 with LIFEOS_ENABLE_DEV_ROUTES=1.
  */
 const { chromium } = require("playwright-core");
+const { PINNED_CONTEXT, dayKey, instantAt, nextMondayKey, pinClock, pinClockTo } = require("./lib/pinned-day.cjs");
 
 const BASE = process.env.BASE || "http://localhost:3111";
 const KEY = "lifeos.mvp.v1";
@@ -27,9 +28,16 @@ const ok = (n, p, d) => { results.push({ n, p, d, vp: VP }); console.log(`${p ? 
 const DOMAINS = ["captures","proposals","beliefs","sources","feedback","comparisons","inquiries","megathreads","reflections","practices","reviews","reasonings","embeddings","decisions","formationSessions","concepts","conceptRelationships","principles","frameworks","knowledgeProjects","researchProjects","dialogueSessions","tensions","syntheses","recommendations","documents","citations","workspaces","sessions","goals","projects","dailyReviews","nextActions","actionDependencies","actionTemplates","planningAssignments","focusSessions","maintenanceEvents","duplicateCandidates","savedInsightViews","notes","protocols","constitutionElements","constitutionRevisions","events","recurrenceCompletions"];
 const EMPTY = () => Object.fromEntries(DOMAINS.map((d) => [d, []]));
 
-/** Days relative to today, so the fixture always lands inside "this week". */
-const dk = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const at = (o = 0, h = 9) => `${dk(o)}T${String(h).padStart(2, "0")}:00:00.000Z`;
+/**
+ * Days relative to the PINNED instant, not to the real clock.
+ *
+ * The comment that used to stand here said "so the fixture always lands inside
+ * this week". It did not: a Conqify week starts on Monday and "this week" ends
+ * today, so the window is one day long on a Monday and these three days of
+ * history fell outside it. See `scripts/lib/pinned-day.cjs`.
+ */
+const dk = dayKey;
+const at = instantAt;
 
 const act = (p) => ({
   description: "", status: "open", notes: "", linkedEntityRefs: [], tags: [],
@@ -145,8 +153,9 @@ const ask = async (page, question) => {
                     { label: "MOBILE", viewport: { width: 390, height: 844 }, mobile: true }]) {
     VP = vp.label;
     const isMobile = vp.mobile;
-    const ctx = await browser.newContext({ viewport: vp.viewport, isMobile, hasTouch: isMobile });
+    const ctx = await browser.newContext({ ...PINNED_CONTEXT, viewport: vp.viewport, isMobile, hasTouch: isMobile });
     const page = await ctx.newPage();
+    await pinClock(page);
     page.on("pageerror", (e) => errors.push(`${VP}: ${e.message}`));
     await seed(page);
 
@@ -267,6 +276,50 @@ const ask = async (page, question) => {
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       ok("9.1 MOBILE the answer does not scroll sideways", overflow <= 1, `${overflow}px`);
     }
+
+    await ctx.close();
+  }
+
+  /* ================================================================
+   * 10. The shortest possible week — a Monday.
+   *
+   * This section exists because of F15. These suites used to fail on a
+   * Monday, and the failure was read as a flaky test. It was not: a Conqify
+   * week starts on Monday and "this week" ends today, so on a Monday the
+   * window is ONE DAY, the three days of fixture history are genuinely
+   * outside it, and the product was right to report nothing.
+   *
+   * So the behaviour that used to break the suite is now asserted as the
+   * correct behaviour — including the part that matters most, that an empty
+   * window is reported as a gap in the RECORD and never as a claim that
+   * nothing happened to the person.
+   * ================================================================ */
+  {
+    VP = "MONDAY";
+    const monday = nextMondayKey();
+    const ctx = await browser.newContext({ ...PINNED_CONTEXT, viewport: { width: 1280, height: 2200 } });
+    const page = await ctx.newPage();
+    await pinClockTo(page, monday);
+    page.on("pageerror", (e) => errors.push(`${VP}: ${e.message}`));
+    await seed(page);
+
+    const a10 = await ask(page, "What changed this week?");
+    ok("10.1 the question is still answered on the shortest week", !!a10 && a10.length > 0, String(a10).slice(0, 120));
+    ok("10.2 …and the window it names is that one day",
+      (a10 || "").includes(new Date(`${monday}T12:00:00.000Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })),
+      (a10 || "").slice(0, 160));
+    ok("10.3 last week's records are NOT dragged into this week",
+      !/ZZgradschool|ZZapplication form|ZZtranscript/.test(a10 || ""), (a10 || "").slice(0, 220));
+    ok("10.4 an empty window is a gap in the record, not a verdict on the time",
+      /gap in the record/i.test(a10 || ""), (a10 || "").slice(0, 220));
+    ok("10.5 …and it never says nothing happened to the person",
+      !/you did nothing|nothing happened|unproductive|wasted/i.test(a10 || ""), (a10 || "").slice(0, 220));
+
+    // The same history IS there — it simply belongs to last week.
+    const a10b = await ask(page, "What changed last week?");
+    ok("10.6 and asking for last week finds every one of those records",
+      /ZZgradschool/.test(a10b || "") && /ZZapplication form/.test(a10b || "")
+      && /ZZtranscript/.test(a10b || ""), (a10b || "").slice(0, 260));
 
     await ctx.close();
   }

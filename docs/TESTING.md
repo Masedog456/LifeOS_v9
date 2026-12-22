@@ -205,3 +205,29 @@ changing either the text or the behaviour is a deliberate decision.
   `scripts/run-browser-smokes.mjs`; it must exit non-zero on failure.
 - A new migration must update the literal pins in `lib/release/selftest.ts`
   (`1.4`, `2.1`, `2.7`, `2.8`); CI fails until it does.
+- **A date-sensitive browser smoke pins the clock.** `scripts/lib/pinned-day.cjs`
+  fixes the browser's `Date` to one instant with Playwright's
+  `clock.setFixedTime` and pins the context to UTC, and the fixtures derive
+  their day keys from that same instant, so the page and the fixture always
+  agree and neither depends on the real calendar. `PIN_DATE` overrides the
+  instant to run the same suite on another day.
+
+  This is what F15 was. `smoke-081`, `smoke-082`, `smoke-084` and `smoke-098`
+  offset their fixtures from the real clock under a comment that said "so the
+  fixture always lands inside this week". It does not: a week STARTS ON MONDAY
+  and `resolveWeekRange("this_week")` ends it TODAY, so the window is one day
+  long on a Monday and seven only on a Sunday. Three days of seeded history were
+  inside the window on a Sunday and outside it on a Monday, and the suites went
+  red the night the clock crossed into a Monday — on application code that had
+  not changed. The product was right every time.
+
+  The default pin is a Sunday, not to make the suites pass, but because that is
+  the day on which "this week" is the full seven days these fixtures describe.
+
+  The lesson generalises past dates: if an assertion's correct answer depends on
+  ambient state, pin the state rather than the answer.
+- Where ambient state legitimately changes the answer, assert BOTH answers.
+  `smoke-081` §10 pins a Monday on purpose and asserts that the one-day window
+  reports nothing, that it says so as a gap in the record rather than a verdict
+  on the person's week, and that asking for *last* week still finds every one of
+  those records.
