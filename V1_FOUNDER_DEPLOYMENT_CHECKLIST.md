@@ -367,6 +367,23 @@ Takes seconds. Because the migration chain is additive and the client supports
 schema versions from 20 upward, an older frontend runs against the newer
 database without harm.
 
+**One exception, and it matters more than the rest of this section.** A build
+that predates external-AI consent has no consent gate in it — it calls the
+provider because that is the only behaviour it knows. Rolling back to such a
+build while `ANTHROPIC_API_KEY` or `EMBEDDING_API_KEY` is set would send
+people's writing to an outside service none of them authorized, and the
+`ai_consent` table cannot prevent it: code that never reads the table is not
+restrained by what the table says.
+
+So the order on the way back is the reverse of the order on the way out:
+
+☐ Remove `ANTHROPIC_API_KEY` and `EMBEDDING_API_KEY` **first**
+☐ *Then* promote the older deployment
+
+With no key configured the gate short-circuits before it reads anything, and no
+external request is possible from any build. Restore the keys only once a build
+containing the gate is serving again.
+
 ☐ You know where this button is, before you deploy
 
 **Database rollback — effectively not available.**

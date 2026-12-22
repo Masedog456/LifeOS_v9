@@ -5286,6 +5286,76 @@ connectors require repeated beta demand **and** stable API support, both.
 
 ---
 
+## Consent integration onto current main — 2026-12-22
+
+`beta/external-ai-consent` (PR #125) and `fix/ai-safe-error-logging-20261216`
+(PR #124) brought together on one branch over `main` at `474a657`. Both were
+`mergeable_state: dirty`; neither had moved since it was last recorded (#124
+still at `3705804`).
+
+**The logging fix was already covered, and better.** PR #124 replaced
+`e.message` with a FIXED string, which leaks nothing and says nothing.
+LIFEOS-CONSENT had independently replaced the same two call sites with
+`errorClass(e)` — a bounded vocabulary (`http_401`, `AbortError`, a stripped
+and length-capped vendor code, else a constructor name) that structurally
+cannot emit free text. The merge keeps the classification on both routes; #124's
+smoke-103 weekday fix is taken as-is. The PROJECT_MEMORY bullet describing
+#124's fixed-message form was corrected rather than copied, because that form is
+not what ships.
+
+**The four properties the sprint asked to prove were already proven**, by
+`scripts/inject-ai-consent.cjs` driving the real handlers with `fetch` replaced
+by a counter: absent consent (2.1, 2.2 "no socket was opened either"),
+revocation (4.1, 10.7), a failed read (5.1, 5.2 — never the last known yes), and
+cross-account (7.1-7.3, 6.1-6.3). The database half is independent: the `0049:`
+rehearsal block proves user B cannot read, write as, or reassign user A's row,
+and that revocation is a flag the table grants no DELETE for.
+
+**What was missing was the shape of the hole, not the hole itself.** The harness
+proves the two gated handlers refuse; it can say nothing about a handler it does
+not know exists. Four features landed on main after this branch was cut — daily
+practice, timers, guided sessions, the Idea atlas — and none of them opens an
+external path (checked by reading every egress call site). But that is a fact
+about today. `audit:consent` now also pins the SET of files allowed to reach a
+host we do not control, with a reason for each, and asserts that both gated
+handlers still consult the gate and name their own processor. A same-origin
+`fetch("/api/...")` needs no entry; anything else must be named or the audit
+fails. `lib/billing/subscriptionStore.ts` is tracked separately as a same-origin
+call the scan cannot resolve statically, and the claim is re-verified rather
+than trusted: every `postForUrl()` call must pass a literal `/` path.
+
+**Distinguishing proof.** Adding `fetch("https://api.anthropic.com/v1/messages")`
+to `components/routine/GuidedPractice.tsx` — a new feature quietly calling a
+provider — fails E1 and names the file and URL. Making the AI route ignore its
+own verdict (`if (false && !verdict.allow)`) fails eight assertions including
+`2.1 with no consent row the provider is NOT contacted`, which reports the URL
+the instrumented boundary recorded. Both mutations were verified to have applied
+by hash before being trusted, after a first attempt silently no-opped on a
+wrong target string. Both restored; baseline re-verified.
+
+**Deployment ordering, which 0049 changes.** Migration first, then the app, then
+the provider keys. App-before-migration is safe: the gate reads a missing table,
+resolves to `unreadable`, and refuses. The one unsafe combination is a build
+that PREDATES the gate serving while keys are set — it has no gate to consult,
+and the table cannot restrain code that never reads it. So the founder checklist
+now requires removing `ANTHROPIC_API_KEY` and `EMBEDDING_API_KEY` BEFORE
+promoting an older deployment; its previous claim that "an older frontend runs
+against the newer database without harm" was true of every earlier migration and
+is not true of this one. The migration itself needs no rollback: dropping the
+table would destroy the dated record of withdrawal.
+
+Validation on the integration branch: tsc clean; lint 0 errors / 5 pre-existing
+warnings; `npm test` 6990/6990 across 75 suites plus 6/6 harnesses; build PASS;
+`audit:security` PASS (consent 43/43, egress 7/7, billing 16/16, extract 28+90,
+RLS, secrets, routes, auth, deps); `release:migrations` **229/229** on real
+PostgreSQL 16 with real pgvector.
+
+**Open, and for the founder:** slot 0050 is reserved by
+`ALLOWED_RELEASE_FIX_MIGRATION` for `0050_v1_release_fix.sql`, while the private
+PR #125 follow-up candidate adds `0050_ai_consent_atomic_patch.sql`. Those
+cannot both be 0050. Not resolved here. B1 and B2 remain OPEN; LifeOS remains
+Late Stage 0.
+
 ## LIFEOS-CONSENT — External AI consent, server-enforced (2026-12-18)
 
 Branch `beta/external-ai-consent`, from `main` at `6704b2c`. Migration **0049**.

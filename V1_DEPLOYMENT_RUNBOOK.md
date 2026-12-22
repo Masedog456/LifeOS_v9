@@ -119,6 +119,45 @@ handlers with the provider stubbed at the socket) and by the `0049:` block of
 `npm run release:migrations` (8 assertions against a real cluster, including
 two-account isolation and the account-deletion cascade).
 
+#### Order of operations, and what each wrong order costs
+
+1. **Apply `0049_ai_consent.sql`.** Database first, as for every migration.
+2. **Deploy the application.**
+3. **Only then** set `ANTHROPIC_API_KEY` / `EMBEDDING_API_KEY`, if they are not
+   already set.
+
+The migration is additive and inert to code that does not know about it, so
+step 1 is safe to perform at any time, including well before step 2.
+
+**If the app is deployed before the migration is applied,** the gate queries a
+table that is not there. A failed read is never read as "no consent recorded" —
+it resolves to `unreadable`, which refuses (`lib/ai/consent-server.ts:119`,
+asserted by `2.6 a read that FAILED refuses` and `5.1 a failed read does NOT
+fall back to the last known yes`). External AI and embeddings are declined and
+the deterministic local path serves instead. The result is a degraded feature,
+not an unsafe one: no request leaves, and nobody's writing is exposed. Apply the
+migration and the gate starts working on the next request, with no restart.
+
+**The one genuinely unsafe combination is the reverse:** provider keys set while
+a build that *predates the gate* is still serving. Such a build has no gate to
+consult — it calls the provider because that is all it knows how to do. The
+migration's presence changes nothing for it. This is why step 3 is last, and why
+the rollback rule below is not optional.
+
+#### Rolling back
+
+- **Rolling the frontend back to a pre-consent build while provider keys are set
+  sends unconsented data.** Remove `ANTHROPIC_API_KEY` and `EMBEDDING_API_KEY`
+  **first**, then roll back. With no key configured the gate short-circuits and
+  no external request is possible from any build, old or new.
+- **The migration needs no rollback.** `public.ai_consent` is additive, is read
+  only by code that knows it exists, and is harmless to older code. Dropping it
+  would destroy the dated record of who withdrew consent and when — the one
+  thing a person's withdrawal leaves behind — so it is not a rollback step. If
+  the table must go, treat it as data deletion and not as a deploy operation.
+- Rolling back the frontend alone leaves the table in place and consent intact.
+  Re-deploying forward needs nothing re-applied.
+
 **If you change `EMBEDDING_MODEL`,** existing vectors were produced by the old
 one and are not comparable with new ones. LifeOS handles this rather than
 silently mixing them: retrieval only considers vectors whose model matches the
