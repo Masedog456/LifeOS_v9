@@ -52,6 +52,7 @@ pending Product Owner approval).
   There is no separate durable skip record. Spiritual options are voluntary.
   Validation and deployment status are recorded in the change log below.
 
+- 2026-12-16 — AI endpoint privacy hardening (PR #124, review branch): replaced raw exception-message logging in `app/api/ai/route.ts` and `app/api/embed/route.ts`. Provider JSON parsing errors can contain response fragments derived from what the person wrote. **Superseded in its final form by LIFEOS-CONSENT**, which logs a bounded classification (`errorClass`) rather than PR #124's fixed message, so an operator can still distinguish an expired key from a rate limit from a parse bug. The deterministic fallback and the response contract are unchanged. Also made the dated capture smoke assertion independent of the weekday.
 
 - Date: 2026-07-18
 - **LIFEOS-025 — Generation 1 Hardening, Coherence & Daily Use: implemented.**
