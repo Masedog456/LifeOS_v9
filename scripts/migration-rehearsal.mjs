@@ -1169,6 +1169,148 @@ function run() {
 }
 
 /** Refuse to rehearse unless the server offers the REAL pgvector extension. */
+/**
+ * B2 — two-user isolation, measured on every table rather than argued from three.
+ *
+ * ## The gap this closes
+ *
+ * Isolation was asserted structurally — RLS on, >=1 policy, every policy's text
+ * containing `uid`, `user_id` defaulting to `auth.uid()` — plus BEHAVIOURAL
+ * checks on exactly three tables (events, recurrence_completions, horizons).
+ * The structural half is a substring test: `using (auth.uid() is not null)`
+ * contains `uid`, scopes nothing, and would hand every authenticated user every
+ * row in the table while the rehearsal stayed green. Sixty-two tables rested on
+ * that.
+ *
+ * In the same spirit as SUPABASE_DEFAULT_PRIVILEGES above — a test that cannot
+ * reproduce the hazard it claims to protect against is not evidence.
+ *
+ * ## Why it also proves A CAN see their own rows
+ *
+ * An isolation test alone is passed trivially by `using (false)`: nobody sees
+ * anything, including the owner, and "B sees 0 rows" is perfectly satisfied by a
+ * table nobody can read. So each table is asserted from both sides — the owner
+ * reads their row, the stranger reads nothing. Neither assertion is worth much
+ * without the other.
+ *
+ * ## Why the rows are generated rather than written by hand
+ *
+ * Sixty-five tables. Hand-written fixtures for three of them is precisely how
+ * the other sixty-two came to be covered by a substring match. Required columns
+ * are filled from `information_schema` by type, foreign keys are resolved to a
+ * real parent row, and the pass repeats so a table whose parent is filled later
+ * still gets its turn.
+ */
+function verifyTenantIsolation(db) {
+  const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const sup = (sql) => psql(db, sql);
+  const asUser = (uid, sql) => psql(db, `set role rc_app; set app.uid='${uid}'; ${sql}`);
+
+  sup(`insert into auth.users(id) values ('${A}'), ('${B}') on conflict do nothing;`);
+
+  const tables = sup(`select tablename from pg_tables where schemaname='public' order by 1;`)
+    .split("\n").map((x) => x.trim()).filter((x) => /^[a-z_]+$/.test(x));
+
+  const columnsOf = (t) => sup(
+    `select column_name||'~'||data_type||'~'||is_nullable||'~'||coalesce(column_default,'')
+     from information_schema.columns where table_schema='public' and table_name='${t}' order by ordinal_position;`)
+    .split("\n").map((x) => x.trim()).filter(Boolean)
+    .map((r) => { const [name, type, nullable, def] = r.split("~"); return { name, type, nullable, def }; });
+
+  const foreignKeysOf = (t) => Object.fromEntries(sup(
+    `select kcu.column_name||'~'||ccu.table_name||'~'||ccu.column_name
+     from information_schema.table_constraints tc
+     join information_schema.key_column_usage kcu on kcu.constraint_name = tc.constraint_name
+     join information_schema.constraint_column_usage ccu on ccu.constraint_name = tc.constraint_name
+     where tc.constraint_type = 'FOREIGN KEY' and tc.table_schema = 'public' and tc.table_name = '${t}';`)
+    .split("\n").map((x) => x.trim()).filter(Boolean)
+    .map((r) => { const [c, rt, rc] = r.split("~"); return [c, { rt, rc }]; }));
+
+  const literalFor = (col) => {
+    // `expires_at` is not decoration: integration_oauth_states CHECKs that it is
+    // after `created_at`, so a bare now() for both is refused — correctly.
+    if (/expires|expiry|valid_until/.test(col.name)) return "now() + interval '1 hour'";
+    // integration_oauth_states CHECKs `state_hash ~ '^[0-9a-f]{64}$'`. The
+    // constraint is telling us what a valid row is, so satisfy it rather than
+    // work around it: two md5s are exactly 64 hex characters.
+    if (/hash/.test(col.name) && /char|text/.test(col.type)) return "md5(random()::text) || md5(random()::text)";
+    if (/uuid/.test(col.type)) return "gen_random_uuid()";
+    if (/timestamp|date/.test(col.type)) return "now()";
+    if (/bool/.test(col.type)) return "false";
+    if (/int|numeric|real|double/.test(col.type)) return "1";
+    if (/json/.test(col.type)) return `'{}'::jsonb`;
+    if (/ARRAY/.test(col.type)) return `'{}'`;
+    if (/USER-DEFINED|vector/.test(col.type)) return "null";
+    return `'zz'`;
+  };
+
+  const seeded = new Set();
+  const unseeded = {};
+  for (let pass = 0; pass < 6 && seeded.size < tables.length; pass++) {
+    for (const t of tables) {
+      if (seeded.has(t)) continue;
+      const cols = columnsOf(t), fk = foreignKeysOf(t);
+      const required = cols.filter((c) => c.name === "id" || c.name === "user_id" || (c.nullable === "NO" && !c.def));
+      const pairs = []; let waitingOnParent = false;
+      for (const c of required) {
+        if (c.name === "user_id") { pairs.push([c.name, `'${A}'`]); continue; }
+        if (fk[c.name] && c.name !== "id") {
+          const schema = fk[c.name].rt === "users" ? "auth" : "public";
+          const parent = sup(`select ${fk[c.name].rc} from ${schema}.${fk[c.name].rt} limit 1;`).trim();
+          if (!parent) { waitingOnParent = true; break; }
+          pairs.push([c.name, `'${parent}'`]);
+          continue;
+        }
+        pairs.push([c.name, literalFor(c)]);
+      }
+      if (waitingOnParent) { unseeded[t] = "a parent row did not exist yet"; continue; }
+      try {
+        sup(`insert into public.${t}(${pairs.map((p) => p[0]).join(",")}) values (${pairs.map((p) => p[1]).join(",")});`);
+        seeded.add(t); delete unseeded[t];
+      } catch (e) { unseeded[t] = String(e.stderr || e.message || e).replace(/\s+/g, " ").slice(0, 100); }
+    }
+  }
+
+  ok("B2: every public table could be given a row to test with",
+    Object.keys(unseeded).length === 0,
+    Object.entries(unseeded).map(([t, why]) => `${t}: ${why}`).join(" | "));
+
+  // Both directions, per table. Either one alone is passed by a broken policy.
+  const ownerBlind = [], strangerSees = [];
+  for (const t of [...seeded].sort()) {
+    const mine = asUser(A, `select count(*) from public.${t};`).trim();
+    if (mine === "0") ownerBlind.push(t);
+    const theirs = asUser(B, `select count(*) from public.${t};`).trim();
+    if (theirs !== "0") strangerSees.push(`${t}=${theirs}`);
+  }
+  ok(`B2: the owner reads their own row in all ${seeded.size} tables`,
+    ownerBlind.length === 0, `unreadable by their owner: ${ownerBlind.join(", ")}`);
+  ok(`B2: a second account reads NOTHING in all ${seeded.size} tables`,
+    strangerSees.length === 0, `leaked to a stranger: ${strangerSees.join(", ")}`);
+
+  // Reading is not the only way to reach another person's data.
+  const writable = [], deletable = [];
+  for (const t of [...seeded].sort()) {
+    const up = asUser(B, `with x as (update public.${t} set user_id = user_id returning 1) select count(*) from x;`).trim();
+    if (up !== "0") writable.push(`${t}=${up}`);
+    const del = asUser(B, `with x as (delete from public.${t} returning 1) select count(*) from x;`).trim();
+    if (del !== "0") deletable.push(`${t}=${del}`);
+  }
+  ok("B2: a second account can UPDATE nothing of theirs", writable.length === 0, `updatable: ${writable.join(", ")}`);
+  ok("B2: a second account can DELETE nothing of theirs", deletable.length === 0, `deletable: ${deletable.join(", ")}`);
+
+  // Stronger than the substring test: the policy must actually EQUATE a column
+  // to auth.uid(), which `auth.uid() is not null` does not.
+  const unscoped = sup(
+    `select distinct tablename||'.'||policyname from pg_policies where schemaname='public'
+     and coalesce(qual,'')||coalesce(with_check,'') !~ '(auth\\.uid\\(\\) = [a-z_]+|[a-z_]+ = auth\\.uid\\(\\))' order by 1;`).trim();
+  ok("B2: every policy equates a column to auth.uid(), not merely mentions it",
+    unscoped === "", `policies that only mention uid: ${unscoped.replace(/\n/g, ", ")}`);
+
+  sup(`delete from auth.users where id in ('${A}', '${B}');`);
+}
+
 function requireRealPgvector() {
   const avail = psql("postgres", `select coalesce(max(default_version), '') from pg_available_extensions where name = 'vector';`).trim();
   if (!avail) return [`pgvector is not installed for this server — install postgresql-${REQUIRED_PG_MAJOR}-pgvector`];
@@ -1197,6 +1339,7 @@ try {
   if (missingInCluster.length) { teardown(); notRun(missingInCluster); }
   run();
   verifyPgvectorIsReal("rc_clean");
+  verifyTenantIsolation("rc_clean");
 } catch (e) {
   failed = true;
   console.error("REHEARSAL ERROR:", e.message);
