@@ -165,7 +165,7 @@ export function consentMessage(verdict: ConsentVerdict): string | null {
     case "withheld":
       return "Conqify answered this itself, because you’ve chosen not to send your writing to an outside AI service.";
     case "revoked":
-      return "Conqify answered this itself. You turned off help from an outside AI service, so none of your writing was sent to one.";
+      return "Conqify answered this itself. Help from an outside AI service is turned off, so none of your writing was sent to one.";
     case "no_identity":
       return "Conqify answered this itself. Sending anything to an outside AI service needs you signed in, so none of your writing was sent to one.";
     case "unreadable":

@@ -114,7 +114,7 @@ What an operator needs to know, and nothing more:
 - **Nothing to configure.** There is no dashboard setting, no feature flag and
   no default to choose. Applying the migration is the whole of it.
 
-Verified by `npm run audit:consent` (43 assertions against the real route
+Verified by `npm run audit:consent` (51 assertions against the real route
 handlers with the provider stubbed at the socket) and by the `0049:` block of
 `npm run release:migrations` (8 assertions against a real cluster, including
 two-account isolation and the account-deletion cascade).
