@@ -58,7 +58,7 @@ export default function CaptureSuggestion({ capture, onHandled }: { capture: Cap
       <p className="text-xs text-zinc-600 dark:text-zinc-300">
         Looks like a <strong>{label.toLowerCase()}</strong>.
         {/* Plain-language reason — never a regex, never a percentage. */}
-        <span className="text-zinc-500"> {result.reason}</span>
+        <span className="text-zinc-500 dark:text-zinc-400"> {result.reason}</span>
       </p>
 
       {/* Protocol: edit the extracted structure BEFORE anything is created. */}

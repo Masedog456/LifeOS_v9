@@ -74,20 +74,20 @@ export default function TimelinePage() {
   }, [shown]);
 
   if (!mounted) {
-    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Assembling your timeline…</p></main>;
+    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Assembling your timeline…</p></main>;
   }
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Insight Timeline</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           How your thinking has evolved — every belief that formed or changed, every synthesis, milestone, and decision — reconstructed from records you already have.
         </p>
       </header>
 
       {entries.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
           Your timeline fills in as you form beliefs, run dialogues, and make decisions. Nothing to show yet.
         </div>
       ) : (

@@ -21,7 +21,7 @@ export default function ActionFlow() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Action flow</h1><p className="mt-0.5 text-sm text-zinc-500">Action transitions in the range. These are counts — more completions is not inherently better.</p></header>
+      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Action flow</h1><p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Action transitions in the range. These are counts — more completions is not inherently better.</p></header>
       <RangePicker kind={kind} customStart={customStart} customEnd={customEnd} range={range} onChange={setRange} />
       <CoverageNotice />
       <ExportButtons insight="action-flow" range={range} columns={["transition", "count"]} rows={rows} />

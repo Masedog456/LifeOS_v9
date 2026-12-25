@@ -22,7 +22,7 @@ export default function DialogueTimeline({ items }: { items: DialogueTimelineIte
           <span className={`absolute -left-[5px] top-1.5 h-2.5 w-2.5 rounded-full ${KIND_DOT[item.kind] ?? "bg-zinc-400"}`} />
           <span className="flex items-center gap-2">
             <span className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{item.kind.replace(/_/g, " ")}</span>
-            <span className="text-[11px] text-zinc-400">{dateLabel(item.at)}</span>
+            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{dateLabel(item.at)}</span>
           </span>
           <span className="mt-0.5 block text-sm text-zinc-800 dark:text-zinc-200">{item.title}</span>
           {item.detail && <span className="mt-0.5 block text-xs text-zinc-500">{item.detail}</span>}

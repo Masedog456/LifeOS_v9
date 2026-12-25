@@ -69,7 +69,7 @@ export default function PaidAccessGate({ children }: { children: React.ReactNode
   if (decision.decision === "loading") {
     return (
       <main data-paid-gate="loading" className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-        <p className="text-sm text-zinc-400">One moment…</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">One moment…</p>
       </main>
     );
   }

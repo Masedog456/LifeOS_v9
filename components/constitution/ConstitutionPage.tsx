@@ -79,7 +79,7 @@ function LinkPicker({ element, onClose }: { element: ConstitutionElement; onClos
 
   return (
     <div className="mt-3 rounded-xl border border-black/[.08] p-3 dark:border-white/[.10]">
-      <p className="mb-2 text-xs text-zinc-500">
+      <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">
         Point this at what already makes it real. The Constitution references these records — it never copies them.
       </p>
       {options.length === 0 && <p className="text-xs text-zinc-400">Nothing to link yet — create a practice, protocol, action, project or note first.</p>}
@@ -268,7 +268,7 @@ function ElementCard({ element, highlight }: { element: ConstitutionElement; hig
                 className="w-full rounded-lg border border-black/[.10] bg-transparent p-2 text-sm dark:border-white/[.12]" />
               {suggestion && (
                 <div className="rounded-lg bg-black/[.03] p-2 text-xs dark:bg-white/[.04]">
-                  <p className="text-zinc-500">{suggestion.reason}</p>
+                  <p className="text-zinc-500 dark:text-zinc-400">{suggestion.reason}</p>
                   <div className="mt-1.5 flex gap-3">
                     <label className="flex items-center gap-1.5">
                       <input type="radio" checked={effectiveMode === "edited"} onChange={() => chooseMode("edited")} />
@@ -355,13 +355,13 @@ export default function ConstitutionPage({ initialId }: { initialId?: string }) 
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Constitution</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-zinc-500">
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           What you have consciously adopted as part of how you intend to live. You write it; Conqify
           remembers it, links it to what you actually do, and keeps every version you have held.
           Nothing here is scored, and nothing becomes part of it unless you say so.
         </p>
         <p className="mt-2 text-xs">
-          <Link href="/constitution/reflection" className="text-zinc-500 underline underline-offset-2">
+          <Link href="/constitution/reflection" className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">
             See it against what Conqify has recorded →
           </Link>
         </p>
@@ -372,7 +372,7 @@ export default function ConstitutionPage({ initialId }: { initialId?: string }) 
           perfectly well for someone who would rather just write. */}
       <section className="mb-8 rounded-2xl border border-black/[.08] p-4 dark:border-white/[.10]">
         <h2 className="text-sm font-medium">Not sure what to write?</h2>
-        <p className="mt-1 text-xs leading-relaxed text-zinc-500">
+        <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
           The Constitution Builder asks you about what matters, what is hard, and how you want to act, then
           suggests wording you can accept, change, or throw away. Conqify may suggest wording, but nothing
           becomes part of your Constitution until you choose it.
@@ -393,7 +393,7 @@ export default function ConstitutionPage({ initialId }: { initialId?: string }) 
             </button>
           ))}
         </div>
-        <p className="mb-2 text-xs text-zinc-500">{CONSTITUTION_KIND_HINT[kind]}</p>
+        <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">{CONSTITUTION_KIND_HINT[kind]}</p>
         <textarea value={statement} onChange={(e) => setStatement(e.target.value)} rows={2}
           placeholder={kind === "purpose" ? "What is this life for?" : kind === "value" ? "What matters to you?" : kind === "principle" ? "How do you intend to act?" : "What bar do you hold yourself to?"}
           className="w-full rounded-lg border border-black/[.10] bg-transparent p-2 text-sm dark:border-white/[.12]" />
@@ -426,7 +426,7 @@ export default function ConstitutionPage({ initialId }: { initialId?: string }) 
 
       {/* ---- the Constitution ---- */}
       {active.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:border-white/[.15]">
+        <p className="rounded-2xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.15]">
           Your Constitution is empty. Write one thing above — a purpose, a value, a principle you
           already live by — and add it. It can change as often as you do.
         </p>

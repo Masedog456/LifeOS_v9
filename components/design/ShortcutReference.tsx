@@ -29,7 +29,7 @@ export default function ShortcutReference() {
           <ul className="flex flex-col divide-y divide-black/[.05] dark:divide-white/[.06]">
             {(list as typeof SHORTCUTS).map((s) => (
               <li key={s.id} className="flex items-start justify-between gap-4 py-2 text-[13px]">
-                <span className="min-w-0"><span className="text-zinc-800 dark:text-zinc-100">{s.description}</span><br /><span className="text-[11px] text-zinc-400">Also: {s.visibleAffordance}</span></span>
+                <span className="min-w-0"><span className="text-zinc-800 dark:text-zinc-100">{s.description}</span><br /><span className="text-[11px] text-zinc-500 dark:text-zinc-400">Also: {s.visibleAffordance}</span></span>
                 <Chord keys={s.keys} />
               </li>
             ))}

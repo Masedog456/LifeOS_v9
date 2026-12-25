@@ -41,7 +41,7 @@ export default function ImportDetails({ doc }: { doc: ReadingDocument }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex items-center gap-1 underline-offset-2 hover:underline ${partial ? "text-amber-600 dark:text-amber-400" : "text-zinc-500"}`}
+        className={`inline-flex items-center gap-1 underline-offset-2 hover:underline ${partial ? "text-amber-600 dark:text-amber-400" : "text-zinc-500 dark:text-zinc-400"}`}
       >
         <span aria-hidden>{open ? "▾" : "▸"}</span>
         {complete ? "Whole document imported" : partial ? "Some pages couldn't be read" : "Import details"}

@@ -25,7 +25,7 @@ export default function AttentionView() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Attention</h1><p className="mt-0.5 text-sm text-zinc-500">Where recorded activity went — a count of sessions and events, not a measure of value or priority.</p></header>
+      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Attention</h1><p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Where recorded activity went — a count of sessions and events, not a measure of value or priority.</p></header>
       <RangePicker kind={kind} customStart={customStart} customEnd={customEnd} range={range} onChange={setRange} />
       <div className="mb-3 flex flex-wrap gap-1.5" data-groupings>
         {ATTENTION_GROUPINGS.map((g) => (
@@ -34,11 +34,11 @@ export default function AttentionView() {
       </div>
       <CoverageNotice />
       <ExportButtons insight="attention" range={range} columns={["kind", "id", "title", "sessions", "focus", "duration_ms", "activity", "last_touched"]} rows={exportRows} filters={{ grouping }} />
-      {rows.length === 0 ? <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]" data-empty>No recorded activity for this grouping in the range.</p> : (
+      {rows.length === 0 ? <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]" data-empty>No recorded activity for this grouping in the range.</p> : (
         <div className="overflow-x-auto"><table className="w-full text-sm" data-attention-table>
           <thead><tr className="text-left text-[11px] uppercase tracking-wide text-zinc-400"><th className="py-1 pr-3">Target</th><th className="py-1 pr-3">Sessions</th><th className="py-1 pr-3">Focus</th><th className="py-1 pr-3">Duration</th><th className="py-1 pr-3">Activity</th><th className="py-1">Last touched</th></tr></thead>
           <tbody>{rows.map((r) => { const e = entityRef(ctx, r.kind, r.id); return (
-            <tr key={`${r.kind}:${r.id}`} data-attention-row className="border-t border-black/[.05] dark:border-white/[.06]"><td className="py-1.5 pr-3"><Link href={e.href} className="hover:underline">{e.exists ? e.title : `(${r.kind})`}</Link></td><td className="tabular-nums">{r.sessionCount}</td><td className="tabular-nums">{r.focusCount}</td><td className="tabular-nums">{formatDuration(r.durationMs)}</td><td className="tabular-nums">{r.activityCount}</td><td className="text-zinc-500">{r.lastTouched ? relativeTime(r.lastTouched) : "—"}</td></tr>
+            <tr key={`${r.kind}:${r.id}`} data-attention-row className="border-t border-black/[.05] dark:border-white/[.06]"><td className="py-1.5 pr-3"><Link href={e.href} className="hover:underline">{e.exists ? e.title : `(${r.kind})`}</Link></td><td className="tabular-nums">{r.sessionCount}</td><td className="tabular-nums">{r.focusCount}</td><td className="tabular-nums">{formatDuration(r.durationMs)}</td><td className="tabular-nums">{r.activityCount}</td><td className="text-zinc-500 dark:text-zinc-400">{r.lastTouched ? relativeTime(r.lastTouched) : "—"}</td></tr>
           ); })}</tbody>
         </table></div>
       )}

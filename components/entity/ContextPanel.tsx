@@ -109,7 +109,7 @@ export default function ContextPanel({ kind, id, onClose }: { kind: string; id: 
               ))}
             </ul>
           ) : (
-            <p className="text-[11px] text-zinc-400">Not in any workspace yet.</p>
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Not in any workspace yet.</p>
           )}
           {currentWs && !isMember(currentWs, kind, id) && (
             <button

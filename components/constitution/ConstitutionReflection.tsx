@@ -62,12 +62,12 @@ export default function ConstitutionReflection() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Constitution in Practice</h1>
-        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-zinc-500">
+        <p className="mt-1 max-w-2xl text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           What you have adopted, next to what Conqify has recorded about the records you linked to it.
           This is an observation, not an assessment — Conqify only sees what was entered here.
         </p>
         <p className="mt-2 text-xs">
-          <Link href="/constitution" className="text-zinc-500 underline underline-offset-2">← Back to your Constitution</Link>
+          <Link href="/constitution" className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">← Back to your Constitution</Link>
         </p>
       </header>
 
@@ -86,7 +86,7 @@ export default function ConstitutionReflection() {
       </div>
 
       {elements.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:border-white/[.15]">
+        <p className="rounded-2xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.15]">
           You have not adopted anything yet. Write one thing on your{" "}
           <Link href="/constitution" className="underline underline-offset-2">Constitution</Link> and add it.
         </p>

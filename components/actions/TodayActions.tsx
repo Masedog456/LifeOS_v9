@@ -35,7 +35,7 @@ export default function TodayActions() {
     <section aria-label="Next actions" className="rounded-2xl border border-black/[.08] p-4 dark:border-white/[.10]">
       <header className="mb-2 flex items-center justify-between">
         <h2 className="text-sm font-semibold">Next actions</h2>
-        <span className="text-[11px] text-zinc-400">{view.totalOpen} open</span>
+        <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{view.totalOpen} open</span>
       </header>
       <div className="flex flex-col gap-3">
         <Row label="Pinned" items={view.pinned} />

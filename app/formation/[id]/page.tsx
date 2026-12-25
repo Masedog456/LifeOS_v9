@@ -86,7 +86,7 @@ export default function FormationSessionPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Reflection not found.</p>
-        <Link href="/formation" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Reflect</Link>
+        <Link href="/formation" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Reflect</Link>
       </main>
     );
   }
@@ -165,7 +165,7 @@ export default function FormationSessionPage() {
           <p className="whitespace-pre-wrap rounded-2xl border border-black/[.06] p-4 text-sm leading-relaxed text-zinc-800 dark:border-white/[.08] dark:text-zinc-200">{s.reflection}</p>
         ) : (
           <div>
-            <p className="mb-2 text-xs text-zinc-400">Write freely. Once saved, your reflection stays as written — later thinking goes into follow-ups or a new session.</p>
+            <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Write freely. Once saved, your reflection stays as written — later thinking goes into follow-ups or a new session.</p>
             <textarea
               value={reflectionDraft}
               onChange={(e) => setReflectionDraft(e.target.value)}

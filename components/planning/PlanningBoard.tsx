@@ -64,7 +64,7 @@ export default function PlanningBoard() {
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Planning board</h1>
-          <p className="mt-0.5 text-sm text-zinc-500">What have you chosen to focus on, and when? A horizon is a choice — never a deadline. Moving a card changes only its horizon and order.</p>
+          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">What have you chosen to focus on, and when? A horizon is a choice — never a deadline. Moving a card changes only its horizon and order.</p>
         </div>
         <div className="flex shrink-0 gap-1.5">
           <Link href="/plan/today" className="rounded-full border border-black/[.12] px-3 py-1.5 text-xs dark:border-white/[.15]">Today Plan</Link>

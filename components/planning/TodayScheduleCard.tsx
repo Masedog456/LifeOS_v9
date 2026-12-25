@@ -62,7 +62,7 @@ export default function TodayScheduleCard() {
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Today&apos;s schedule</h2>
         {view.next && (
-          <span data-next-event className="text-[11px] text-zinc-500">
+          <span data-next-event className="text-[11px] text-zinc-500 dark:text-zinc-400">
             Next: {view.next.event.title}
             {view.next.startTime ? ` · ${formatLocalTime(view.next.startTime)}` : ""}
           </span>

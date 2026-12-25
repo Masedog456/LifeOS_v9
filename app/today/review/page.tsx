@@ -32,7 +32,7 @@ export default function ReviewTodayPage() {
   return (
     <Suspense fallback={
       <div className="mx-auto w-full max-w-2xl px-4 py-8">
-        <p className="text-sm text-zinc-400">Loading…</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Loading…</p>
       </div>
     }>
       <Inner />

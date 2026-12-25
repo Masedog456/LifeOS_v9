@@ -48,16 +48,16 @@ export default function ActionCreator({ prefill = {}, onCreated, onCancel, sourc
 
   return (
     <div className="flex flex-col gap-2" data-action-creator>
-      {sourceLabel && <p className="text-[11px] text-zinc-500">Creating from <span className="font-medium">{sourceLabel}</span> — confirm the details.</p>}
+      {sourceLabel && <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Creating from <span className="font-medium">{sourceLabel}</span> — confirm the details.</p>}
       <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) submit(); }} placeholder="What can you concretely do next?" aria-label="Action title" className="w-full rounded-lg border border-black/10 bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-sky-500/40 dark:border-white/12" />
       <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} placeholder="Details (optional)" aria-label="Description" className="w-full resize-y rounded-lg border border-black/10 bg-transparent px-3 py-2 text-sm outline-none dark:border-white/12" />
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        <label className="text-zinc-500">Size
+        <label className="text-zinc-500 dark:text-zinc-400">Size
           <select value={size} onChange={(e) => setSize(e.target.value as ActionSize)} aria-label="Estimated size" className="ml-1 rounded-md border border-black/10 bg-transparent px-1.5 py-1 dark:border-white/12">
             {SIZES.map((s) => <option key={s} value={s}>{SIZE_LABEL[s]}</option>)}
           </select>
         </label>
-        <label className="text-zinc-500">Energy
+        <label className="text-zinc-500 dark:text-zinc-400">Energy
           <select value={energy} onChange={(e) => setEnergy(e.target.value as ActionEnergy)} aria-label="Energy" className="ml-1 rounded-md border border-black/10 bg-transparent px-1.5 py-1 dark:border-white/12">
             {ENERGIES.map((s) => <option key={s} value={s}>{ENERGY_LABEL[s]}</option>)}
           </select>

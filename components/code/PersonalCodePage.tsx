@@ -66,7 +66,7 @@ export default function PersonalCodePage({ handoff }: { handoff?: Handoff | null
   const anyConditional = rules.some((r) => r.shape === "conditional");
 
   if (!mounted) {
-    return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Loading…</p></main>;
+    return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Loading…</p></main>;
   }
 
   const attempt = () => {
@@ -215,11 +215,11 @@ export default function PersonalCodePage({ handoff }: { handoff?: Handoff | null
                     <div className="mt-2 flex flex-wrap gap-3 text-[11px]">
                       {r.state === "active" && r.shape === "conditional" && (
                         <button type="button" data-rule-pause={r.id} onClick={() => pauseRule(r.id)}
-                          className="text-zinc-500 underline underline-offset-2">Pause</button>
+                          className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">Pause</button>
                       )}
                       {r.state !== "active" && (
                         <button type="button" data-rule-resume={r.id} onClick={() => resumeRule(r.id)}
-                          className="text-zinc-500 underline underline-offset-2">Make active</button>
+                          className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">Make active</button>
                       )}
                       {r.state !== "retired" && (
                         <button type="button" data-rule-retire={r.id}
@@ -238,7 +238,7 @@ export default function PersonalCodePage({ handoff }: { handoff?: Handoff | null
                             },
                             onConfirm: () => { retireRule(r.id); toast({ kind: "success", message: "Retired. It stays in your record." }); },
                           })}
-                          className="text-zinc-500 underline underline-offset-2">Retire</button>
+                          className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">Retire</button>
                       )}
                       <Link
                         href={r.recordKind === "protocol" ? `/protocols?protocol=${r.id}` : `/constitution?element=${r.id}`}

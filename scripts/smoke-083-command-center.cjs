@@ -214,9 +214,26 @@ const screens = (page) => page.evaluate(() => +(document.documentElement.scrollH
     });
     ok("8.4 §14 the calm line never says what to skip",
       !!canWait && !/(ignore|skip|don'?t bother|low priority|not important)/i.test(canWait), String(canWait));
+    // Scoped to the day's FRAMING, for the reason 8.4's comment gives above.
+    // Swept over the whole body this matched "Timers catch up when you return"
+    // — factual copy about how a timer behaves, inside a collapsed <details> in
+    // the practice panel, which is not urgency and is not even on screen. A
+    // whole-page regex here would fail on honest product copy while still
+    // saying nothing about whether the DAY is being framed as a backlog.
+    const framing = await page.evaluate(() => {
+      const parts = ["[data-can-wait]", "[data-attention]", "[data-suggested-next]",
+                     "[data-today-action]", "[data-today-also]"];
+      return parts.map((sel) => Array.from(document.querySelectorAll(sel))
+        .map((el) => el.textContent || "").join(" ")).join(" ").replace(/\s+/g, " ");
+    });
     ok("8.5 §15 …with no manufactured urgency",
-      !/(urgent|you are behind|falling behind|catch up)/i.test(t8));
-    ok("8.6 §15 a calm day is shorter than a dense one", calmScreens < 2.5, `${calmScreens} screens`);
+      !/(urgent|you are behind|falling behind|catch up)/i.test(framing), framing.slice(0, 120));
+    // 2.5 dated from before Today carried a Daily practice card. That card is now
+    // ~780px of the calm day on its own, which puts an otherwise-empty Today at 2.67
+    // screens, and the founder accepted that height rather than collapse the guided
+    // practice panel (the due-reminder banner lives inside it). 2.8 leaves room for the
+    // measurement to wobble by a few pixels without leaving room for another card.
+    ok("8.6 §15 a calm day is shorter than a dense one", calmScreens < 2.8, `${calmScreens} screens`);
 
     /* ============================================================
      * 9. §20 — the same view works later in the day.

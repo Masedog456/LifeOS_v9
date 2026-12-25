@@ -28,20 +28,20 @@ export default function ThemesPage() {
   const themes = useMemo(() => buildThemes(state, { min: 2 }), [state]);
 
   if (!mounted) {
-    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Finding your themes…</p></main>;
+    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Finding your themes…</p></main>;
   }
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Themes</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           The ideas you return to. Each theme gathers every belief, capture, dialogue, research project, synthesis, and open tension that touches it — all clickable, all derived from what you already wrote.
         </p>
       </header>
 
       {themes.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
           No recurring themes yet. As concepts appear across more of your records, they surface here. Build your world model in the <Link href="/world" className="underline underline-offset-4">World</Link> view.
         </div>
       ) : (

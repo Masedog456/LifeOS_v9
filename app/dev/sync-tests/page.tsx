@@ -61,18 +61,18 @@ export default function SyncTestsPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Sync integrity self-tests</h1>
-        <p className="mt-1 text-sm text-zinc-500">Three-way merge, conflict detection, tombstones, journal, idempotency, corruption isolation, referential integrity, schema upgrades, the ten cross-device scenarios, and performance.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Three-way merge, conflict detection, tombstones, journal, idempotency, corruption isolation, referential integrity, schema upgrades, the ten cross-device scenarios, and performance.</p>
       </header>
 
       <div id="sync-selftest-summary" data-pass={report.pass ? "true" : "false"} data-total={report.total} data-passed={report.passed} data-failed={report.failed}
         className={`mb-5 rounded-2xl border p-4 text-sm ${report.pass ? "border-emerald-500/40 bg-emerald-500/[.06]" : "border-rose-500/40 bg-rose-500/[.06]"}`}>
         <p className="font-medium">{report.pass ? "✓ All sync self-tests pass" : "✗ Some sync self-tests failed"}</p>
-        <p className="mt-1 text-zinc-500">{report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms</p>
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">{report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms</p>
       </div>
 
       <section className="mb-5 rounded-xl border border-black/10 p-4 dark:border-white/12">
         <h2 className="mb-2 text-sm font-semibold">Sync-health harness (dev)</h2>
-        <p className="mb-2 text-xs text-zinc-500">Drives the real health store. Watch the indicator in the nav.</p>
+        <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Drives the real health store. Watch the indicator in the nav.</p>
         <div className="flex flex-wrap gap-2">
           {HEALTH_STATES.map((h) => (
             <button key={h.label} type="button" data-health-state={h.label}

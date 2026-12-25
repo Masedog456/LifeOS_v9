@@ -37,7 +37,7 @@ export default function ProvenanceTestsPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Provenance self-tests</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Deterministic assertions for the LIFEOS-050 provenance contract — the vocabulary, grounding authority (only original source may ground a source claim), structural classification, honest uncertainty, legacy defaults, lineage, and segment-level provenance for mixed-authorship material.
         </p>
       </header>
@@ -53,7 +53,7 @@ export default function ProvenanceTestsPage() {
         <p className="font-medium">
           {report.pass ? "✓ All provenance self-tests pass" : "✗ Some provenance self-tests failed"}
         </p>
-        <p className="mt-1 text-zinc-500">
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">
           {report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms
         </p>
       </div>

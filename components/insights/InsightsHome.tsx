@@ -40,7 +40,7 @@ export default function InsightsHome() {
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Insights</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">A description of what happened in a period you choose — counts and durations, nothing rated or ranked.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">A description of what happened in a period you choose — counts and durations, nothing rated or ranked.</p>
       </header>
 
       <RangePicker kind={kind} customStart={customStart} customEnd={customEnd} range={range} onChange={setRange} />

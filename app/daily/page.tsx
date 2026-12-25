@@ -24,7 +24,7 @@ export default function DailyRedirectPage() {
   useEffect(() => { router.replace("/today/review"); }, [router]);
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <p className="text-sm text-zinc-400">
+      <p className="text-sm text-zinc-500 dark:text-zinc-400">
         Taking you to today&apos;s review…{" "}
         <a href="/today/review" data-daily-redirect className="underline underline-offset-4">
           Review today

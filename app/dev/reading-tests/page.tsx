@@ -28,7 +28,7 @@ export default function ReadingTestsPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Reading self-tests</h1>
-        <p className="mt-1 text-sm text-zinc-500">Import parsing, assembly, reader navigation, progress, highlights, annotations, citations, search integration, and performance.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Import parsing, assembly, reader navigation, progress, highlights, annotations, citations, search integration, and performance.</p>
       </header>
 
       <div
@@ -40,7 +40,7 @@ export default function ReadingTestsPage() {
         className={`mb-5 rounded-2xl border p-4 text-sm ${report.pass ? "border-emerald-500/40 bg-emerald-500/[.06]" : "border-rose-500/40 bg-rose-500/[.06]"}`}
       >
         <p className="font-medium">{report.pass ? "✓ All reading self-tests pass" : "✗ Some reading self-tests failed"}</p>
-        <p className="mt-1 text-zinc-500">{report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms</p>
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">{report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms</p>
       </div>
 
       <ul className="flex flex-col divide-y divide-black/[.05] dark:divide-white/[.06]">

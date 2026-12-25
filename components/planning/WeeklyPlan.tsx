@@ -31,7 +31,7 @@ export default function WeeklyPlan() {
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">This week</h1>
-          <p className="mt-0.5 text-sm text-zinc-500">Week of {wp.weekStart}. A projection of what you&apos;ve chosen and what&apos;s in motion — not a calendar.</p>
+          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Week of {wp.weekStart}. A projection of what you&apos;ve chosen and what&apos;s in motion — not a calendar.</p>
         </div>
         <Link href="/plan" className="shrink-0 rounded-full border border-black/[.12] px-3 py-1.5 text-xs dark:border-white/[.15]">Board →</Link>
       </header>

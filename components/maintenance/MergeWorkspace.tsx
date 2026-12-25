@@ -27,11 +27,11 @@ export default function MergeWorkspace() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Merge records</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Consolidate duplicates safely. A merge preserves history, citations, and backlinks, keeps the chosen record, archives the rest (reversible), and never deletes.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Consolidate duplicates safely. A merge preserves history, citations, and backlinks, keeps the chosen record, archives the rest (reversible), and never deletes.</p>
       </header>
 
       {candidates.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]" data-empty>No mergeable duplicate groups.</p>
+        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]" data-empty>No mergeable duplicate groups.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {candidates.map((c) => {

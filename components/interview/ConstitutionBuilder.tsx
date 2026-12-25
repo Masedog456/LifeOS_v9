@@ -309,7 +309,7 @@ export default function ConstitutionBuilder() {
     <header className="mb-6">
       <h1 className="text-2xl font-semibold tracking-tight">Constitution Builder</h1>
       <p className="mt-2 text-xs">
-        <Link href="/constitution" className="text-zinc-500 underline underline-offset-2">← Back to your Constitution</Link>
+        <Link href="/constitution" className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">← Back to your Constitution</Link>
       </p>
     </header>
   );
@@ -393,14 +393,14 @@ export default function ConstitutionBuilder() {
 
   const footer = (
     <div className="mt-8 flex flex-wrap items-center gap-4 border-t border-black/[.06] pt-4 text-xs dark:border-white/[.08]">
-      <button type="button" onClick={() => setShowShared((v) => !v)} className="text-zinc-500 underline underline-offset-2">
+      <button type="button" onClick={() => setShowShared((v) => !v)} className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">
         What was shared with AI?
       </button>
       <button type="button" onClick={keepAnswersAsNote} disabled={session.answers.length === 0}
         className="text-zinc-500 underline underline-offset-2 disabled:opacity-40">
         Keep my answers as a note
       </button>
-      <button type="button" onClick={discard} className="text-zinc-500 underline underline-offset-2">
+      <button type="button" onClick={discard} className="text-zinc-500 dark:text-zinc-400 underline underline-offset-2">
         Discard this interview
       </button>
       {degraded && <span className="text-zinc-400">{DEGRADED_MESSAGE[degraded]}</span>}
@@ -555,7 +555,7 @@ export default function ConstitutionBuilder() {
             Skip this question
           </button>
           <button type="button" onClick={skipCurrentDomain}
-            className={`underline underline-offset-2 ${domain.sensitive ? "text-zinc-700 dark:text-zinc-300" : "text-zinc-500"}`}>
+            className={`underline underline-offset-2 ${domain.sensitive ? "text-zinc-700 dark:text-zinc-300" : "text-zinc-500 dark:text-zinc-400"}`}>
             Skip all of {domain.label}
           </button>
           {/* Stopping early still routes through the influences step. Skipping

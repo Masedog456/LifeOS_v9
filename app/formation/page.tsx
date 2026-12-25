@@ -98,7 +98,7 @@ function FormationHome() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Reflect</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           A place to examine yourself, integrate experience, and grow deliberately — the bridge between
           what you know and how you live. LifeOS asks; you reflect and decide.
         </p>
@@ -225,7 +225,7 @@ function FormationHome() {
       )}
 
       <div className="border-t border-black/[.05] pt-6 dark:border-white/[.06]">
-        <Link href="/formation/timeline" className="text-sm text-zinc-500 underline-offset-4 hover:underline">Your formation timeline →</Link>
+        <Link href="/formation/timeline" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">Your formation timeline →</Link>
       </div>
     </main>
   );

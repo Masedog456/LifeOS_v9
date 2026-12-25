@@ -27,7 +27,7 @@ const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? RELEASE_APP_VERSION;
 const BUILD_ID = process.env.NEXT_PUBLIC_BUILD_ID ?? "dev";
 
 function Row({ k, v }: { k: string; v: React.ReactNode }) {
-  return <div className="flex justify-between gap-4 py-1.5 text-[13px]"><span className="text-zinc-500">{k}</span><span className="tabular-nums text-zinc-800 dark:text-zinc-100">{v}</span></div>;
+  return <div className="flex justify-between gap-4 py-1.5 text-[13px]"><span className="text-zinc-500 dark:text-zinc-400">{k}</span><span className="tabular-nums text-zinc-800 dark:text-zinc-100">{v}</span></div>;
 }
 
 export default function DiagnosticsCenter() {
@@ -91,7 +91,7 @@ export default function DiagnosticsCenter() {
   const onCopy = async () => { try { await navigator.clipboard.writeText(report); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* clipboard optional */ } };
   const onDownload = () => { if (!snapshot) return; const b = new Blob([report], { type: "application/json" }); const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = `lifeos-diagnostics-${snapshot.generatedAt.slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
 
-  if (!snapshot) return <div className="flex flex-col gap-4" data-diagnostics-center><p className="text-sm text-zinc-400">Loading diagnostics…</p></div>;
+  if (!snapshot) return <div className="flex flex-col gap-4" data-diagnostics-center><p className="text-sm text-zinc-500 dark:text-zinc-400">Loading diagnostics…</p></div>;
 
   return (
     <div className="flex flex-col gap-4" data-diagnostics-center>

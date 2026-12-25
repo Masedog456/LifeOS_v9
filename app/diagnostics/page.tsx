@@ -24,7 +24,7 @@ function bytes(n: number): string {
 function Row({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="flex items-center justify-between border-b border-black/[.05] py-1.5 text-sm dark:border-white/[.06]">
-      <span className="text-zinc-500">{label}</span>
+      <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
       <span className="font-mono text-zinc-900 dark:text-zinc-100">{value}</span>
     </div>
   );
@@ -65,7 +65,7 @@ export default function DiagnosticsPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Diagnostics are available in development builds only.</p>
-        <Link href="/" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Home</Link>
+        <Link href="/" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Home</Link>
       </main>
     );
   }
@@ -74,10 +74,10 @@ export default function DiagnosticsPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Diagnostics</h1>
-        <p className="mt-1 text-sm text-zinc-500">Developer-only. A snapshot of the store, graph, sync, and performance.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Developer-only. A snapshot of the store, graph, sync, and performance.</p>
       </header>
       {!mounted ? (
-        <p className="text-sm text-zinc-400">Measuring…</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400">Measuring…</p>
       ) : (
       <>
 

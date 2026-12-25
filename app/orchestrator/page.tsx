@@ -48,7 +48,7 @@ export default function OrchestratorPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">LifeOS Inbox</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Your daily starting point. Every subsystem contributes deterministic recommendations — opportunities to act, never actions taken for you. {activeCount} active.
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -72,7 +72,7 @@ export default function OrchestratorPage() {
       </div>
 
       {filtered.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
           {recs.length === 0
             ? "No recommendations yet. Click “Scan now” to let every subsystem surface opportunities from what you've captured, believed, researched, and discussed."
             : "Nothing matches these filters."}

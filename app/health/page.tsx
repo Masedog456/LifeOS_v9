@@ -71,7 +71,7 @@ export default function HealthPage() {
   const overall = integritySummary(findings);
 
   if (!mounted) {
-    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Loading system health…</p></main>;
+    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Loading system health…</p></main>;
   }
 
   const sync = getSyncDiagnostics();
@@ -110,7 +110,7 @@ export default function HealthPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">System Health</h1>
-        <p className="mt-1 text-sm text-zinc-500">Read-only — viewing this page changes nothing, and no secrets are shown.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Read-only — viewing this page changes nothing, and no secrets are shown.</p>
       </header>
 
       {/* Sync reliability center + backup/restore (LIFEOS-032) + conflicts/recovery/integrity (LIFEOS-033) */}
@@ -166,7 +166,7 @@ export default function HealthPage() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-1 sm:grid-cols-3">
           {counts.map(([k, v]) => (
             <div key={k} className="flex items-center justify-between text-xs">
-              <span className="text-zinc-500">{k}</span>
+              <span className="text-zinc-500 dark:text-zinc-400">{k}</span>
               <span className="font-mono text-zinc-800 dark:text-zinc-200">{v}</span>
             </div>
           ))}
@@ -193,7 +193,7 @@ export default function HealthPage() {
             </div>
           ))}
           {repairNote && <p className="text-xs text-emerald-600 dark:text-emerald-400">{repairNote}</p>}
-          <p className="text-[11px] text-zinc-400">Checks are read-only. The one repair above only touches derived recommendations — knowledge records are never deleted or rewritten{staleRecFinding?.severity === "ok" ? ", and no repair is currently needed" : ""}.</p>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Checks are read-only. The one repair above only touches derived recommendations — knowledge records are never deleted or rewritten{staleRecFinding?.severity === "ok" ? ", and no repair is currently needed" : ""}.</p>
         </div>
       </Section>
 
@@ -210,7 +210,7 @@ export default function HealthPage() {
               <p className="mt-0.5 text-[11px] text-zinc-400"><span className="font-semibold">Known gaps: </span>{s.gaps}</p>
             </div>
           ))}
-          <p className="text-[11px] text-zinc-400">
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
             No single decorative score — each dimension stands on its own evidence. Blocking issues: {scorecard.filter((s) => s.blocking).length === 0 ? "none" : scorecard.filter((s) => s.blocking).map((s) => s.dim).join(", ")}.
           </p>
         </div>

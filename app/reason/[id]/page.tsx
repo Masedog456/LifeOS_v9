@@ -43,7 +43,7 @@ export default function ReasoningDetailPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Reasoning session not found.</p>
-        <Link href="/reason" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Reason</Link>
+        <Link href="/reason" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Reason</Link>
       </main>
     );
   }
@@ -62,11 +62,11 @@ export default function ReasoningDetailPage() {
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <div className="flex items-center justify-between gap-3">
-        <Link href="/reason" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Reason</Link>
+        <Link href="/reason" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Reason</Link>
         <div className="flex items-center gap-4">
           <Link
             href={`/decisions?reasoning=${query.id}&q=${encodeURIComponent(query.question.slice(0, 120))}`}
-            className="text-sm text-zinc-500 underline-offset-4 hover:underline"
+            className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline"
           >
             Turn into a decision →
           </Link>

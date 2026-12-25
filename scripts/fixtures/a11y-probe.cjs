@@ -220,4 +220,32 @@ const SURFACES = [
   ["week", "/memory"],
 ];
 
-module.exports = { PROBE, install, BASE, KEY, EXEC, SURFACES };
+/**
+ * Surfaces swept for CONTRAST specifically.
+ *
+ * `SURFACES` drives four different checks in smoke-099 (contrast, hierarchy,
+ * focus, targets). Contrast coverage was the one with a measured hole: a sweep
+ * of these eleven additional routes found 65 AA failures, every single one of
+ * them outside `SURFACES` and therefore invisible to CI, while the eight routes
+ * in `SURFACES` were clean. So the contrast sweep gets its own, wider list
+ * rather than widening `SURFACES` and silently changing three other checks at
+ * the same time.
+ *
+ * Widen `SURFACES` itself in its own change, with its own verification.
+ */
+const CONTRAST_SURFACES = [
+  ...SURFACES,
+  ["protocols", "/protocols"],
+  ["constitution", "/constitution"],
+  ["code", "/code"],
+  ["notes", "/notes"],
+  ["inbox", "/inbox"],
+  ["reading", "/reading"],
+  ["beliefs", "/beliefs"],
+  ["review", "/review"],
+  ["weekly", "/review/weekly"],
+  ["help", "/help"],
+  ["welcome", "/welcome"],
+];
+
+module.exports = { PROBE, install, BASE, KEY, EXEC, SURFACES, CONTRAST_SURFACES };

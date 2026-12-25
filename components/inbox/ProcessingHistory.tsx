@@ -29,7 +29,7 @@ export default function ProcessingHistory({ capture }: { capture: Capture }) {
             {e.detail && <span className="text-zinc-400"> · {e.detail}</span>}
             {(e.targets ?? []).length > 0 && (
               <span className="ml-1 inline-flex flex-wrap gap-1">
-                {e.targets!.map((t) => { const r = entityRef(ctx, t.kind, t.id); return r.exists && r.href !== "/" ? <Link key={`${t.kind}:${t.id}`} href={r.href} className="text-sky-600 underline-offset-4 hover:underline dark:text-sky-400">{r.title}</Link> : null; })}
+                {e.targets!.map((t) => { const r = entityRef(ctx, t.kind, t.id); return r.exists && r.href !== "/" ? <Link key={`${t.kind}:${t.id}`} href={r.href} className="text-sky-700 underline-offset-4 hover:underline dark:text-sky-400">{r.title}</Link> : null; })}
               </span>
             )}
           </span>

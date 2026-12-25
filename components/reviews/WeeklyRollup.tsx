@@ -16,7 +16,7 @@ import { addDays, weekStartKey, todayKey, formatDayKey } from "@/lib/reviews/dat
 import { reviewHref } from "@/lib/reviews/review";
 
 function Row({ label, value }: { label: string; value: string }) {
-  return <div className="flex items-center justify-between py-1 text-xs"><span className="text-zinc-500">{label}</span><span className="font-mono text-zinc-800 dark:text-zinc-200">{value}</span></div>;
+  return <div className="flex items-center justify-between py-1 text-xs"><span className="text-zinc-500 dark:text-zinc-400">{label}</span><span className="font-mono text-zinc-800 dark:text-zinc-200">{value}</span></div>;
 }
 
 export default function WeeklyRollup({ weekStart }: { weekStart: string }) {
@@ -31,7 +31,7 @@ export default function WeeklyRollup({ weekStart }: { weekStart: string }) {
       <header className="mb-5 flex items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Weekly rollup</h1>
-          <p className="mt-0.5 text-sm text-zinc-500">{weekLabel(rollup)} — a projection, not a score.</p>
+          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">{weekLabel(rollup)} — a projection, not a score.</p>
         </div>
         <Link href="/daily/history" className="shrink-0 rounded-full border border-black/[.12] px-3 py-1.5 text-xs hover:bg-black/[.04] dark:border-white/[.15] dark:hover:bg-white/[.06]">History</Link>
       </header>

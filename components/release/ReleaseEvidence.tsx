@@ -26,12 +26,12 @@ export default function ReleaseEvidence() {
   return (
     <section data-release-evidence className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
       <h2 className="text-sm font-semibold">Release evidence</h2>
-      <p className="mt-1 text-[13px] text-zinc-500">Reproducible commands that produce the evidence. No claim exceeds what these prove.</p>
+      <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">Reproducible commands that produce the evidence. No claim exceeds what these prove.</p>
       <div className="mt-3 grid grid-cols-2 gap-2 text-[13px] sm:grid-cols-4">
-        <div><div className="text-2xl font-semibold tabular-nums">{inv.routeCount}</div><div className="text-zinc-500">routes</div></div>
-        <div><div className="text-2xl font-semibold tabular-nums">{inv.dataDomainCount}</div><div className="text-zinc-500">data domains</div></div>
-        <div><div className="text-2xl font-semibold tabular-nums">{inv.migrationCount}</div><div className="text-zinc-500">migrations</div></div>
-        <div><div className="text-2xl font-semibold tabular-nums">54</div><div className="text-zinc-500">RLS tables</div></div>
+        <div><div className="text-2xl font-semibold tabular-nums">{inv.routeCount}</div><div className="text-zinc-500 dark:text-zinc-400">routes</div></div>
+        <div><div className="text-2xl font-semibold tabular-nums">{inv.dataDomainCount}</div><div className="text-zinc-500 dark:text-zinc-400">data domains</div></div>
+        <div><div className="text-2xl font-semibold tabular-nums">{inv.migrationCount}</div><div className="text-zinc-500 dark:text-zinc-400">migrations</div></div>
+        <div><div className="text-2xl font-semibold tabular-nums">54</div><div className="text-zinc-500 dark:text-zinc-400">RLS tables</div></div>
       </div>
       <ul className="mt-3 flex flex-col gap-1.5 border-t border-black/[.06] pt-3 dark:border-white/[.08]">
         {EVIDENCE_COMMANDS.map((e) => (

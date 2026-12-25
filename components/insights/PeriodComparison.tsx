@@ -19,7 +19,7 @@ export default function PeriodComparison() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Compare periods</h1><p className="mt-0.5 text-sm text-zinc-500">This period vs the previous period of equal length. Raw values and their differences only — no judgment about direction.</p></header>
+      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Compare periods</h1><p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">This period vs the previous period of equal length. Raw values and their differences only — no judgment about direction.</p></header>
       <RangePicker kind={kind} customStart={customStart} customEnd={customEnd} range={range} onChange={setRange} />
       <p className="mb-3 text-[11px] text-zinc-400" data-compare-ranges>Current {range.startKey}→{range.endKey} vs previous {previous.startKey}→{previous.endKey}</p>
       <CoverageNotice />

@@ -198,7 +198,7 @@ export default function ResolutionControls({
         if (!a.choices || a.choices.length === 0) {
           return (
             <div key={a.kind} data-resolution-panel={a.kind} className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] text-zinc-500">{a.explanation}</span>
+              <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{a.explanation}</span>
               <button type="button" data-resolution-confirm onClick={() => run(a)} className={primaryBtn}>
                 {a.label}
               </button>

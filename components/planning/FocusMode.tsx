@@ -64,7 +64,7 @@ export default function FocusMode() {
         <div className="min-w-0">
           <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Focus · {focus.targetKind}</p>
           <h1 className="truncate text-2xl font-semibold tracking-tight">{focus.title || target.title}</h1>
-          {focus.ref.kind !== "custom" && target.exists && <Link href={target.href} className="text-xs text-sky-600 hover:underline dark:text-sky-400">Open {entityKindLabel(focus.ref.kind)} →</Link>}
+          {focus.ref.kind !== "custom" && target.exists && <Link href={target.href} className="text-xs text-sky-700 hover:underline dark:text-sky-400">Open {entityKindLabel(focus.ref.kind)} →</Link>}
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {on("timer") && <span className="font-mono tabular-nums text-sm text-amber-700 dark:text-amber-300" data-focus-timer>⏱ {formatClock(focusElapsedMs(focus))}</span>}
@@ -84,7 +84,7 @@ export default function FocusMode() {
         {on("session_activity") && <Panel title="Session">{session ? <p className="text-xs text-zinc-500">Attached session · {session.activity.length} events</p> : <p className="text-xs text-zinc-400">No session attached.</p>}</Panel>}
         {on("current_action") && nearby.length > 0 && <Panel title="Nearby actions"><ul className="flex flex-col gap-0.5">{nearby.map((a) => <li key={a.id} className="truncate text-sm"><Link href={`/actions/${a.id}`} className="hover:underline">{a.title}</Link></li>)}</ul></Panel>}
         {on("captures") && linkedCaptures.length > 0 && <Panel title="Linked captures"><ul className="flex flex-col gap-0.5">{linkedCaptures.map((c) => <li key={c.id} className="truncate text-sm text-zinc-600 dark:text-zinc-300">{(c.workingText ?? c.text).slice(0, 60)}</li>)}</ul></Panel>}
-        {on("document") && focus.ref.kind === "document" && target.exists && <Panel title="Document"><Link href={target.href} className="text-sm text-sky-600 hover:underline dark:text-sky-400">Open in the reader →</Link></Panel>}
+        {on("document") && focus.ref.kind === "document" && target.exists && <Panel title="Document"><Link href={target.href} className="text-sm text-sky-700 hover:underline dark:text-sky-400">Open in the reader →</Link></Panel>}
         <Panel title="Interruptions"><InterruptionLog focus={focus} /></Panel>
       </div>
     </main>
@@ -116,7 +116,7 @@ function StartFocus() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Start focus</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Choose one thing to work on. Focus protects the space to carry it out — nothing else is decided for you.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Choose one thing to work on. Focus protects the space to carry it out — nothing else is decided for you.</p>
       </header>
       <section className="mb-4 rounded-2xl border border-black/[.08] p-4 dark:border-white/[.10]">
         <p className="mb-1.5 text-xs font-semibold text-zinc-500">A custom intention</p>

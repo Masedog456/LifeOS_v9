@@ -56,7 +56,7 @@ export default function LibraryPage() {
       <header className="mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Library</h1>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
             {state.sources.length} source{state.sources.length === 1 ? "" : "s"} —
             the material your beliefs are formed from.
           </p>
@@ -114,7 +114,7 @@ export default function LibraryPage() {
       {deepQuery && (
         <div className="mb-6">
           {results.length === 0 ? (
-            <p className="text-sm text-zinc-400">Nothing found for “{query.trim()}”.</p>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">Nothing found for “{query.trim()}”.</p>
           ) : (
             <div className="flex flex-col gap-6">
               {GROUP_ORDER.filter((t) => grouped.has(t)).map((t) => (
@@ -132,7 +132,7 @@ export default function LibraryPage() {
 
       {state.sources.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-black/[.10] p-10 text-center dark:border-white/[.12]">
-          <p className="text-zinc-500">Your library is empty.</p>
+          <p className="text-zinc-500 dark:text-zinc-400">Your library is empty.</p>
           <button
             type="button"
             onClick={() => setShowAdd(true)}

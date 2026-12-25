@@ -49,7 +49,7 @@ export default function ActionDependencies({ action }: { action: NextAction }) {
     <div className="flex flex-col gap-3 text-xs">
       <div>
         <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Needs before starting</p>
-        {blockers.length === 0 ? <p className="text-zinc-500">This action is ready to begin — nothing needs to happen first.</p> : (
+        {blockers.length === 0 ? <p className="text-zinc-500 dark:text-zinc-400">This action is ready to begin — nothing needs to happen first.</p> : (
           <>
             {pending.length === 0 && <p className="mb-1 text-emerald-700 dark:text-emerald-400">All prerequisites are done — this action is ready to begin.</p>}
             <ul className="flex flex-col gap-1">
