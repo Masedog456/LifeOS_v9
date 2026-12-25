@@ -37,7 +37,7 @@ export default function InboxQueue({ items, selected, activeIndex, onToggle, onA
     return () => window.removeEventListener("keydown", onKey);
   }, [activeIndex, items, onActiveIndex, onToggle, router]);
 
-  if (items.length === 0) return <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">Nothing here. A clear inbox is a fine place to be.</p>;
+  if (items.length === 0) return <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">Nothing here. A clear inbox is a fine place to be.</p>;
 
   return (
     <ul ref={listRef} aria-label="Capture queue" className="flex flex-col gap-1.5">

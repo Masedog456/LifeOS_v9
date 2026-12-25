@@ -121,7 +121,7 @@ export default function ReplanPreview({
       {plan && (
         <>
           {/* §18, §19. What will change, before it changes. */}
-          <p data-replan-summary className="text-[11px] text-zinc-500">{summarize(plan)}</p>
+          <p data-replan-summary className="text-[11px] text-zinc-500 dark:text-zinc-400">{summarize(plan)}</p>
 
           {plan.proposals.length > 0 && (
             <ul data-replan-proposals className="flex flex-col gap-0.5">

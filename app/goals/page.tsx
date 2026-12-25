@@ -49,7 +49,7 @@ function GoalsHome() {
     return used.size === 0 ? [] : GOAL_HORIZONS.filter((h) => !used.has(h));
   }, [goals]);
 
-  if (!mounted) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Opening your goals…</p></main>;
+  if (!mounted) return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Opening your goals…</p></main>;
 
   const create = () => {
     const t = title.trim();
@@ -85,7 +85,7 @@ function GoalsHome() {
                 <option value="">Not sure yet</option>
                 {GOAL_HORIZONS.map((h) => <option key={h} value={h}>{GOAL_HORIZON_LABEL[h]}</option>)}
               </select>
-              {horizon && <span className="text-[11px] text-zinc-400">{GOAL_HORIZON_GUIDANCE[horizon]}</span>}
+              {horizon && <span className="text-[11px] text-zinc-500 dark:text-zinc-400">{GOAL_HORIZON_GUIDANCE[horizon]}</span>}
             </div>
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setShowNew(false)} className="rounded-full px-3 py-1.5 text-xs text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">Cancel</button>

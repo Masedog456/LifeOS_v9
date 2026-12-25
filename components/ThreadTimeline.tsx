@@ -31,7 +31,7 @@ const TYPE_LABEL: Record<TimelineItemType, string> = {
 
 export default function ThreadTimeline({ items }: { items: TimelineItem[] }) {
   if (items.length === 0) {
-    return <p className="text-sm text-zinc-400">No timeline yet — add members to this thread.</p>;
+    return <p className="text-sm text-zinc-500 dark:text-zinc-400">No timeline yet — add members to this thread.</p>;
   }
   return (
     <ol className="relative flex flex-col border-l border-black/[.08] pl-5 dark:border-white/[.10]">

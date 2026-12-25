@@ -35,7 +35,7 @@ export default function ReadingIngestTestsPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-5">
         <h1 className="text-2xl font-semibold tracking-tight">Reading ingestion self-tests</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Deterministic assertions for LIFEOS-047 — format detection, upload validation, duplicate detection by hash, PDF page provenance (never invented), the processing-state machine, honest ingestion of scanned/empty text, document chunking with real source locations, deterministic retrieval, grounded citations, the context budget, summarize scoping, and generated study material.
         </p>
       </header>
@@ -51,7 +51,7 @@ export default function ReadingIngestTestsPage() {
         <p className="font-medium">
           {report.pass ? "✓ All reading ingestion self-tests pass" : "✗ Some reading ingestion self-tests failed"}
         </p>
-        <p className="mt-1 text-zinc-500">
+        <p className="mt-1 text-zinc-500 dark:text-zinc-400">
           {report.passed}/{report.total} passed{report.failed > 0 ? ` · ${report.failed} failed` : ""} · {report.ms}ms
         </p>
       </div>

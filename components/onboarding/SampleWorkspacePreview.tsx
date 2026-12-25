@@ -40,7 +40,7 @@ export default function SampleWorkspacePreview() {
   return (
     <div data-sample-workspace className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
       <h3 className="text-sm font-semibold">Sample workspace</h3>
-      <p className="mt-1 text-[13px] text-zinc-500">A small, clearly-marked tour: capture → project → action → focus → review, with a document, citation, belief, and a maintenance candidate. It&apos;s ordinary data you can remove anytime — never mistaken for your own.</p>
+      <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">A small, clearly-marked tour: capture → project → action → focus → review, with a document, citation, belief, and a maintenance candidate. It&apos;s ordinary data you can remove anytime — never mistaken for your own.</p>
       {count > 0
         ? <div className="mt-3 flex items-center gap-3"><span className="text-[13px] text-emerald-600 dark:text-emerald-400" role="status" data-sample-present>Sample present ({count} records)</span><button type="button" onClick={onRemove} disabled={busy} data-sample-remove className="rounded-full border border-black/[.12] px-4 py-1.5 text-[13px] dark:border-white/[.15]">Remove sample</button></div>
         : <button type="button" onClick={onCreate} disabled={busy} data-sample-create className="mt-3 rounded-full bg-zinc-900 px-4 py-1.5 text-[13px] font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Create sample workspace</button>}

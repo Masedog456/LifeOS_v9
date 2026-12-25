@@ -51,7 +51,7 @@ export default function NotesPage({ initialNoteId }: { initialNoteId?: string })
     <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Notes</h1>
-        <p className="mt-1 max-w-2xl text-sm text-zinc-500">
+        <p className="mt-1 max-w-2xl text-sm text-zinc-500 dark:text-zinc-400">
           Anything useful you want again later — a recipe, a chord shape, a phrase you are learning.
           Notes stay notes. You can make one formal later, but you never have to.
         </p>
@@ -59,7 +59,7 @@ export default function NotesPage({ initialNoteId }: { initialNoteId?: string })
 
       {/* Write. One field, because a note should cost one field. */}
       <section className="mb-6 rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
-        <label htmlFor="note-body" className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-400">New note</label>
+        <label htmlFor="note-body" className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">New note</label>
         <textarea id="note-body" value={draft} onChange={(e) => setDraft(e.target.value)} rows={3}
           placeholder="ser vs estar — ser for permanent traits, estar for states and locations…"
           className="w-full resize-y rounded-lg border border-black/10 bg-transparent px-3 py-2 text-sm outline-none dark:border-white/12" />
@@ -72,8 +72,8 @@ export default function NotesPage({ initialNoteId }: { initialNoteId?: string })
           <button type="button" onClick={add} disabled={!draft.trim()}
             className="rounded-full bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white disabled:opacity-40 dark:bg-zinc-100 dark:text-zinc-900">Keep note</button>
           {allTopics.length === 0 && (
-            <span className="text-[11px] text-zinc-500">
-              {TOPIC_LABEL}s come from your <Link href="/workspaces" className="text-sky-600 underline underline-offset-2 dark:text-sky-400">workspaces</Link> — make one for Spanish or Cooking and it appears here.
+            <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              {TOPIC_LABEL}s come from your <Link href="/workspaces" className="text-sky-700 underline underline-offset-2 dark:text-sky-400">workspaces</Link> — make one for Spanish or Cooking and it appears here.
             </span>
           )}
         </div>
@@ -97,7 +97,7 @@ export default function NotesPage({ initialNoteId }: { initialNoteId?: string })
           </div>
 
           {visible.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:border-white/[.14]">
+            <p className="rounded-xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.14]">
               {query ? "No notes match that search." : "No notes yet. Anything useful counts."}
             </p>
           ) : (
@@ -124,7 +124,7 @@ export default function NotesPage({ initialNoteId }: { initialNoteId?: string })
         {/* Detail */}
         <section>
           {selected ? <NoteDetail key={selected.id} note={selected} onDeleted={() => setSelectedId(undefined)} />
-            : <p className="rounded-xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:border-white/[.14]">Pick a note to read or edit it.</p>}
+            : <p className="rounded-xl border border-dashed border-black/[.12] p-6 text-center text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.14]">Pick a note to read or edit it.</p>}
         </section>
       </div>
     </main>

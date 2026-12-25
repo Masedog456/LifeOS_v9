@@ -19,7 +19,7 @@ const KIND_LABEL: Record<TensionKind, string> = {
 export default function TensionList({ tensions }: { tensions: WorldTension[] }) {
   if (tensions.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+      <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
         No tensions detected right now. As your model grows, isolated concepts, duplicates, circular
         definitions, and framework overlaps will surface here — never resolved for you, only shown.
       </p>

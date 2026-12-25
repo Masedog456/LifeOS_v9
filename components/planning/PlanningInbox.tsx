@@ -24,11 +24,11 @@ export default function PlanningInbox() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Planning inbox</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Records that might want a planning decision. You choose whether and where to plan each — nothing is assigned for you.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Records that might want a planning decision. You choose whether and where to plan each — nothing is assigned for you.</p>
       </header>
 
       {items.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">Nothing needs a planning decision right now.</p>
+        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">Nothing needs a planning decision right now.</p>
       ) : (
         <ul className="flex flex-col gap-1.5" aria-label="Planning inbox">
           {items.map((item) => {
@@ -44,7 +44,7 @@ export default function PlanningInbox() {
                 </div>
                 {item.reason === "project_no_action" ? (
                   <span className="flex shrink-0 items-center gap-1 text-[11px]">
-                    <span className="text-zinc-500">No next action selected.</span>
+                    <span className="text-zinc-500 dark:text-zinc-400">No next action selected.</span>
                     <Link href={`/project/${item.ref.id}`} className="rounded-full border border-black/[.12] px-2 py-0.5 dark:border-white/[.15]">Create / link</Link>
                   </span>
                 ) : (

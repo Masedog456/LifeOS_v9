@@ -21,7 +21,7 @@ export default function ChangeLog() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Change log</h1><p className="mt-0.5 text-sm text-zinc-500">What was recorded in the range, most recent first.</p></header>
+      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Change log</h1><p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">What was recorded in the range, most recent first.</p></header>
       <RangePicker kind={kind} customStart={customStart} customEnd={customEnd} range={range} onChange={setRange} />
       <div className="mb-3 flex flex-wrap items-center gap-1.5" data-event-filters>
         <button type="button" data-event-filter="all" aria-current={!eventType ? "true" : undefined} onClick={() => setEventType("")} className={`rounded-full border px-2.5 py-1 text-[11px] ${!eventType ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900" : "border-black/[.12] dark:border-white/[.15]"}`}>All events</button>
@@ -32,7 +32,7 @@ export default function ChangeLog() {
       </div>
       <CoverageNotice />
       <ExportButtons insight="change-log" range={range} columns={["at", "type", "kind", "id", "project", "detail"]} rows={exportRows} filters={{ eventType }} />
-      {entries.length === 0 ? <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]" data-empty>No recorded events in this range.</p> : (
+      {entries.length === 0 ? <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]" data-empty>No recorded events in this range.</p> : (
         <ul className="flex flex-col gap-0.5 text-sm" data-change-log>
           {entries.slice(0, 200).map((e, i) => { const ent = entityRef(ctx, e.recordKind, e.recordId); return (
             <li key={`${e.at}:${e.type}:${e.recordId}:${i}`} data-change-entry data-type={e.type} className="flex items-center justify-between gap-2 border-t border-black/[.04] py-1 dark:border-white/[.05]">

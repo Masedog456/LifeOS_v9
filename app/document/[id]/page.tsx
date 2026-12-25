@@ -157,7 +157,7 @@ function Reader() {
     return () => window.removeEventListener("keydown", onKey);
   }, [doc, doHighlight, focusId, setFocusId]);
 
-  if (!mounted) return <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Opening…</p></main>;
+  if (!mounted) return <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Opening…</p></main>;
   if (!doc) {
     return (
       <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
@@ -187,7 +187,7 @@ function Reader() {
         <div className="mt-1 flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="text-xl font-semibold tracking-tight">{doc.title}</h1>
-            <p className="text-[11px] text-zinc-400">
+            <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
               {doc.authors.map((a, i) => (
                 <span key={a}>{i > 0 ? ", " : ""}<Link href={`/reading/author/${encodeURIComponent(a)}`} className="hover:underline">{a}</Link></span>
               ))}
@@ -218,8 +218,8 @@ function Reader() {
 
       {/* Mobile pane switch */}
       <div className="mb-3 flex gap-1 sm:hidden">
-        <button type="button" onClick={() => setMobilePane("read")} aria-pressed={mobilePane === "read"} className={`rounded-full px-3 py-1 text-[11px] ${mobilePane === "read" ? "bg-black/[.08] font-medium dark:bg-white/[.12]" : "text-zinc-500"}`}>Read</button>
-        <button type="button" onClick={() => setMobilePane("notes")} aria-pressed={mobilePane === "notes"} className={`rounded-full px-3 py-1 text-[11px] ${mobilePane === "notes" ? "bg-black/[.08] font-medium dark:bg-white/[.12]" : "text-zinc-500"}`}>Notes & links</button>
+        <button type="button" onClick={() => setMobilePane("read")} aria-pressed={mobilePane === "read"} className={`rounded-full px-3 py-1 text-[11px] ${mobilePane === "read" ? "bg-black/[.08] font-medium dark:bg-white/[.12]" : "text-zinc-500 dark:text-zinc-400"}`}>Read</button>
+        <button type="button" onClick={() => setMobilePane("notes")} aria-pressed={mobilePane === "notes"} className={`rounded-full px-3 py-1 text-[11px] ${mobilePane === "notes" ? "bg-black/[.08] font-medium dark:bg-white/[.12]" : "text-zinc-500 dark:text-zinc-400"}`}>Notes & links</button>
       </div>
 
       <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_260px] lg:grid-cols-[200px_minmax(0,1fr)_280px]">

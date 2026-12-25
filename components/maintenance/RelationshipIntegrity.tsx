@@ -24,11 +24,11 @@ export default function RelationshipIntegrity() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Relationship integrity</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Missing parents, broken backlinks, and dangling references. This reports only — mark an item repaired once you&apos;ve fixed it.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Missing parents, broken backlinks, and dangling references. This reports only — mark an item repaired once you&apos;ve fixed it.</p>
       </header>
 
       {issues.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]" data-empty>No relationship issues.</p>
+        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]" data-empty>No relationship issues.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {issues.map((i) => {

@@ -114,7 +114,7 @@ export default function ChangeConfirm({ intents, onApply, onDismiss }: ChangeCon
                 {/* AMBIGUOUS — the user picks. Nothing is preselected (§8). */}
                 {intent.authority === "ambiguous" && (
                   <div className="mt-1.5">
-                    <p data-change-ambiguous className="text-[11px] text-zinc-500">
+                    <p data-change-ambiguous className="text-[11px] text-zinc-500 dark:text-zinc-400">
                       {intent.candidateMatches.length} records match “{intent.targetQuery}”. Which one?
                     </p>
                     <ul className="mt-1 flex flex-col gap-1">

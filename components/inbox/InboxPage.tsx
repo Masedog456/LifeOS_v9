@@ -57,7 +57,7 @@ export default function InboxPage() {
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Capture inbox</h1>
-          <p className="mt-0.5 text-sm text-zinc-500">Decide what each capture means — clarify, connect, convert, defer, or set aside. The system suggests; you decide.</p>
+          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Decide what each capture means — clarify, connect, convert, defer, or set aside. The system suggests; you decide.</p>
         </div>
         {queue.items.length > 0 && <Link href={`/process/${queue.items[0].id}`} className="shrink-0 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Process next →</Link>}
       </header>

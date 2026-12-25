@@ -167,14 +167,14 @@ export default function ReviewPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Today&apos;s review</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           A calm, finite check-in — at most {MAX_DAILY_ITEMS} things worth your attention. LifeOS surfaces and asks; you decide.
         </p>
       </header>
 
       {!reviewId ? (
         daily.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+          <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
             Nothing needs revisiting right now. Capture a thought or add a source, and come back later.
           </p>
         ) : (
@@ -192,7 +192,7 @@ export default function ReviewPage() {
       {(proposedPractices.length > 0 || activePractices.length > 0) && (
         <section className="mt-12">
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">Practices</h2>
-          <p className="mb-2 text-xs text-zinc-400">Small, optional practices — provisional until you accept them. No scheduling, no streaks.</p>
+          <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Small, optional practices — provisional until you accept them. No scheduling, no streaks.</p>
           <PracticeList
             practices={[...proposedPractices, ...activePractices]}
             onAccept={(pid) => reviewId && markPracticeAcceptedInReview(reviewId, pid)}
@@ -201,8 +201,8 @@ export default function ReviewPage() {
       )}
 
       <div className="mt-12 flex flex-wrap gap-4 border-t border-black/[.05] pt-6 dark:border-white/[.06]">
-        <Link href="/review/weekly" className="text-sm text-zinc-500 underline-offset-4 hover:underline">Weekly review & alignment →</Link>
-        <Link href="/formation" className="text-sm text-zinc-500 underline-offset-4 hover:underline">Reflect & formation timeline →</Link>
+        <Link href="/review/weekly" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">Weekly review & alignment →</Link>
+        <Link href="/formation" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">Reflect & formation timeline →</Link>
       </div>
     </main>
   );

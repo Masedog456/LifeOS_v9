@@ -80,7 +80,7 @@ export default function WelcomePage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Welcome to LifeOS</h1>
-        <button type="button" onClick={skip} className="text-xs text-zinc-400 underline-offset-4 hover:underline">Skip the tour</button>
+        <button type="button" onClick={skip} className="text-xs text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">Skip the tour</button>
       </header>
 
       <div className="mb-6 flex gap-1.5" aria-label={`Step ${step + 1} of 4`}>
@@ -100,7 +100,7 @@ export default function WelcomePage() {
             {LOOP.map(([name, desc], i) => (
               <li key={name} className="flex gap-3 text-sm">
                 <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-black/[.06] text-[10px] font-semibold dark:bg-white/[.10]">{i + 1}</span>
-                <span><span className="font-medium">{name}</span> — <span className="text-zinc-500">{desc}</span></span>
+                <span><span className="font-medium">{name}</span> — <span className="text-zinc-500 dark:text-zinc-400">{desc}</span></span>
               </li>
             ))}
           </ol>

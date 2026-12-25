@@ -13,6 +13,7 @@
  * missed entirely, were only visible with the page rendered.
  */
 const { chromium } = require("playwright-core");
+const { PINNED_CONTEXT, dayKey, instantAt, pinClock } = require("./lib/pinned-day.cjs");
 
 const BASE = process.env.BASE || "http://localhost:3111";
 const KEY = "lifeos.mvp.v1";
@@ -21,8 +22,10 @@ const EXEC = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/
 const DOMAINS = ["captures","proposals","beliefs","sources","feedback","comparisons","inquiries","megathreads","reflections","practices","reviews","reasonings","embeddings","decisions","formationSessions","concepts","conceptRelationships","principles","frameworks","knowledgeProjects","researchProjects","dialogueSessions","tensions","syntheses","recommendations","documents","citations","workspaces","sessions","goals","projects","dailyReviews","nextActions","actionDependencies","actionTemplates","planningAssignments","focusSessions","maintenanceEvents","duplicateCandidates","savedInsightViews","notes","protocols","constitutionElements","constitutionRevisions","events","recurrenceCompletions"];
 const EMPTY = () => Object.fromEntries(DOMAINS.map((d) => [d, []]));
 
-const dk = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const at = (o = 0, h = 9) => `${dk(o)}T${String(h).padStart(2, "0")}:00:00.000Z`;
+// Days relative to the PINNED instant, never the real clock — see
+// `scripts/lib/pinned-day.cjs` for the defect this ends (F15).
+const dk = dayKey;
+const at = instantAt;
 let hn = 0;
 const H = (action, when, x = {}) => ({ id: `h${++hn}`, action, at: when, ...x });
 
@@ -118,8 +121,9 @@ const rowFor = (text, title) => {
 (async () => {
   const browser = await chromium.launch({ executablePath: EXEC, args: ["--no-sandbox"] });
   const errors = [];
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 1600 } });
+  const ctx = await browser.newContext({ ...PINNED_CONTEXT, viewport: { width: 1280, height: 1600 } });
   const page = await ctx.newPage();
+  await pinClock(page);
   page.on("pageerror", (e) => errors.push(String(e)));
 
   await seed(page);
@@ -150,8 +154,13 @@ const rowFor = (text, title) => {
     /Due today/.test(rowFor(project, "Call the dentist")), rowFor(project, "Call the dentist"));
   ok("3 §3 …and the goal page agrees",
     /Due today/.test(rowFor(goal, "Call the dentist")), rowFor(goal, "Call the dentist"));
+  // The day-of-month comes from the PINNED day, not `new Date()`. The pin
+  // reaches the page, not this Node process, so reading the real clock here
+  // would search for a day the page can never print — and a negative assertion
+  // that can never match is one that can never fail.
+  const pinnedDom = Number(dayKey().slice(8));
   ok("4 §3 …and no surface prints the absolute day for work due today",
-    ![project, goal].some((t) => new RegExp(`Due \\w{3}, \\w{3} ${new Date().getDate()}\\b`).test(rowFor(t, "Call the dentist"))),
+    ![project, goal].some((t) => new RegExp(`Due \\w{3}, \\w{3} ${pinnedDom}\\b`).test(rowFor(t, "Call the dentist"))),
     `${rowFor(project, "Call the dentist")} | ${rowFor(goal, "Call the dentist")}`);
 
   // ---- 5-7. Past tense, which is a CLAIM and not a phrasing ---------------
@@ -296,7 +305,7 @@ const rowFor = (text, title) => {
       const raw = JSON.parse(localStorage.getItem("lifeos.mvp.v1"));
       const a = raw.nextActions.find((x) => x.id === "a-today");
       a.status = "completed";
-      a.completedAt = new Date().toISOString();
+      a.completedAt = new Date().toISOString(); // runs in the page, so pinned
       a.history = [...(a.history ?? []), { id: "hz", action: "completed", at: a.completedAt,
         fromStatus: "open", toStatus: "completed" }];
       localStorage.setItem("lifeos.mvp.v1", JSON.stringify(raw));
@@ -341,8 +350,9 @@ const rowFor = (text, title) => {
 
   // ---- 27-28. Mobile ------------------------------------------------------
   {
-    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const c = await browser.newContext({ ...PINNED_CONTEXT, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const p = await c.newPage();
+    await pinClock(p);
     p.on("pageerror", (e) => errors.push(String(e)));
     await seed(p);
     let worst = 0;

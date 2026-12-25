@@ -31,7 +31,7 @@ export default function ActionTemplatePicker({ onInstantiate }: { onInstantiate:
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">Templates</p>
-        <button type="button" onClick={() => setCreating((v) => !v)} className="text-[11px] text-sky-600 dark:text-sky-400">{creating ? "Close" : "+ New template"}</button>
+        <button type="button" onClick={() => setCreating((v) => !v)} className="text-[11px] text-sky-700 dark:text-sky-400">{creating ? "Close" : "+ New template"}</button>
       </div>
       {creating && (
         <div className="flex flex-col gap-1.5 rounded-lg border border-black/[.08] p-2 dark:border-white/[.10]">

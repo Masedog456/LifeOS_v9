@@ -47,7 +47,7 @@ export default function AuthorProjectPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Project not found.</p>
-        <Link href="/author" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Author</Link>
+        <Link href="/author" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Author</Link>
       </main>
     );
   }
@@ -158,7 +158,7 @@ export default function AuthorProjectPage() {
       {/* Export */}
       <section className="mb-8">
         <h2 className="mb-1 text-xs font-semibold uppercase tracking-wide text-zinc-400">4 · Export</h2>
-        <p className="mb-2 text-xs text-zinc-400">Export in any format — citations preserved as a numbered reference list every time.</p>
+        <p className="mb-2 text-xs text-zinc-500 dark:text-zinc-400">Export in any format — citations preserved as a numbered reference list every time.</p>
         <ExportBar project={p} />
       </section>
 

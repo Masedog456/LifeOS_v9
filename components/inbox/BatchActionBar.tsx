@@ -63,12 +63,12 @@ export default function BatchActionBar({ ids, onClear }: { ids: string[]; onClea
         <div className="flex items-center gap-2">
           <input value={tag} onChange={(e) => setTag(e.target.value)} placeholder="Tag…" aria-label="Batch tag" className="flex-1 rounded-lg border border-black/10 bg-transparent px-2 py-1 text-xs dark:border-white/12" />
           <button type="button" onClick={() => { if (tag.trim()) run("add_tag", { tag: tag.trim() }, "Tag"); setTag(""); }} className="rounded-full bg-zinc-900 px-3 py-1 text-[11px] font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Add</button>
-          <button type="button" onClick={() => setMode("")} className="text-[11px] text-zinc-400">Cancel</button>
+          <button type="button" onClick={() => setMode("")} className="text-[11px] text-zinc-500 dark:text-zinc-400">Cancel</button>
         </div>
       ) : (
         <div className="flex items-center gap-2">
           <div className="flex-1"><EntityPicker onPick={(r) => { run(mode, { id: r.id }, "Link"); setMode(""); }} placeholder={mode === "link_workspace" ? "Pick a workspace…" : "Pick a project…"} kinds={[mode === "link_workspace" ? "workspace" : "project"]} /></div>
-          <button type="button" onClick={() => setMode("")} className="text-[11px] text-zinc-400">Cancel</button>
+          <button type="button" onClick={() => setMode("")} className="text-[11px] text-zinc-500 dark:text-zinc-400">Cancel</button>
         </div>
       )}
     </div>

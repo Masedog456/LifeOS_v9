@@ -266,7 +266,7 @@ export default function BeliefsPage() {
         <p className="text-lg text-zinc-700 dark:text-zinc-300">
           Your belief ledger is empty — for now.
         </p>
-        <p className="max-w-sm text-sm leading-relaxed text-zinc-400">
+        <p className="max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
           As you capture thoughts and decide what you believe, your beliefs will
           gather here — and you&apos;ll be able to watch them change over time.
         </p>
@@ -370,7 +370,7 @@ function ResetLocalData() {
         <button
           type="button"
           onClick={() => setConfirming(true)}
-          className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+          className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
         >
           Reset local prototype data
         </button>
@@ -398,7 +398,7 @@ function ResetLocalData() {
         <button
           type="button"
           onClick={() => setConfirming(false)}
-          className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+          className="text-xs text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
         >
           Cancel
         </button>

@@ -26,7 +26,7 @@ export default function EvidenceReview() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Evidence review</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Where evidentiary support may have thinned. No credibility scores — link evidence, archive, or ignore, as you judge.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Where evidentiary support may have thinned. No credibility scores — link evidence, archive, or ignore, as you judge.</p>
       </header>
 
       <section className="mb-6">

@@ -70,7 +70,7 @@ export default function ExportCenter() {
     <div className="flex flex-col gap-5" data-export-center>
       <section className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
         <h2 className="text-sm font-semibold">Export everything</h2>
-        <p className="mt-1 text-sm text-zinc-500">A complete, documented archive of every record you own — no secrets or tokens. Computed locally.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">A complete, documented archive of every record you own — no secrets or tokens. Computed locally.</p>
         {pending > 0 && <p className="mt-2 rounded-lg bg-amber-500/10 px-3 py-1.5 text-[13px] text-amber-700 dark:text-amber-300" data-pending-notice>You have unsynced changes in {pending} area(s). They are included in this export.</p>}
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={onExportJson} data-export-json className="rounded-full bg-zinc-900 px-4 py-1.5 text-[13px] font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Export JSON archive</button>

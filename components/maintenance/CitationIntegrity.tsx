@@ -24,11 +24,11 @@ export default function CitationIntegrity() {
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
       <header className="mb-4">
         <h1 className="text-2xl font-semibold tracking-tight">Citation integrity</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Duplicate, broken, and orphaned citations. Removing a broken citation never touches the underlying document or belief.</p>
+        <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Duplicate, broken, and orphaned citations. Removing a broken citation never touches the underlying document or belief.</p>
       </header>
 
       {issues.length === 0 ? (
-        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]" data-empty>No citation issues.</p>
+        <p className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]" data-empty>No citation issues.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {issues.map((i) => {

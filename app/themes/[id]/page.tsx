@@ -25,7 +25,7 @@ export default function ThemeDetailPage() {
   const theme = useMemo(() => (id ? themeById(state, id) : undefined), [state, id]);
 
   if (!mounted) {
-    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Loading theme…</p></main>;
+    return <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Loading theme…</p></main>;
   }
 
   if (!theme) {
@@ -44,11 +44,11 @@ export default function ThemeDetailPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <Link href="/themes" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← All themes</Link>
+      <Link href="/themes" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← All themes</Link>
       <header className="mb-5 mt-2">
         <h1 className="text-2xl font-semibold tracking-tight">{theme.name}</h1>
         {theme.aliases.length > 0 && <p className="mt-0.5 text-[11px] text-zinc-400">also: {theme.aliases.join(", ")}</p>}
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           {theme.total} connection{theme.total === 1 ? "" : "s"}{span ? ` across ${span}` : ""}. Also in <Link href={`/world/concept/${theme.id}`} className="underline underline-offset-4">Knowledge</Link>.
         </p>
         <ExplanationDetail explanation={theme.explanation} />

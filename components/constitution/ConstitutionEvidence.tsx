@@ -34,8 +34,8 @@ export default function EvidenceBlock({
   return (
     <div className="mt-3 rounded-xl border border-black/[.06] p-3 text-xs dark:border-white/[.08]">
       <p className="text-zinc-700 dark:text-zinc-300">{evidenceHeadline(evidence)}</p>
-      {comparison && <p className="mt-1 text-zinc-500">{comparison}</p>}
-      {last && <p className="mt-1 text-zinc-500">{last}</p>}
+      {comparison && <p className="mt-1 text-zinc-500 dark:text-zinc-400">{comparison}</p>}
+      {last && <p className="mt-1 text-zinc-500 dark:text-zinc-400">{last}</p>}
 
       {evidence.evidenceByKind.length > 0 && (
         <ul className="mt-2 space-y-0.5 text-zinc-500">

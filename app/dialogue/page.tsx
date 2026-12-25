@@ -45,7 +45,7 @@ function DialogueWorkspace() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Dialogue</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Investigate an idea through structured, Socratic inquiry — grounded in your own knowledge. LifeOS
           asks the hard questions and surfaces your evidence; it does not answer for you. Not a chatbot, not
           roleplay, not autonomous reasoning.

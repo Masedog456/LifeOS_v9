@@ -50,7 +50,7 @@ export default function DialogueSessionPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Dialogue not found.</p>
-        <Link href="/dialogue" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Dialogue</Link>
+        <Link href="/dialogue" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Dialogue</Link>
       </main>
     );
   }
@@ -66,7 +66,7 @@ export default function DialogueSessionPage() {
 
       <header className="mb-6 mt-3">
         <input defaultValue={d.title} onBlur={(e) => e.target.value.trim() && e.target.value !== d.title && setDialogueFields(d.id, { title: e.target.value.trim() })} className="w-full bg-transparent text-2xl font-semibold tracking-tight outline-none" />
-        <p className="mt-1 text-sm text-zinc-500">{d.topic}</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{d.topic}</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {STATUSES.map((st) => (
             <button key={st} type="button" onClick={() => setDialogueFields(d.id, { status: st })} className={`rounded-full px-2.5 py-1 text-[11px] ${d.status === st ? "bg-black/[.06] font-medium dark:bg-white/[.10]" : "text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200"}`}>{st}</button>

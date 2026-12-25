@@ -144,7 +144,7 @@ export default function Nav() {
                   {item.key === "capture" && pending > 0 && (
                     <span className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-zinc-900 px-1 text-[10px] font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">{pending}</span>
                   )}
-                  <span aria-hidden className="text-[9px] text-zinc-400">▾</span>
+                  <span aria-hidden className="text-[9px] text-zinc-500 dark:text-zinc-400">▾</span>
                 </button>
                 {open === item.key && (
                   <div
@@ -184,7 +184,7 @@ export default function Nav() {
             aria-label="Search or run a command"
             aria-keyshortcuts="Control+K Meta+K"
             title="Search or run a command (⌘K / Ctrl K)"
-            className="flex items-center gap-2 rounded-full border border-black/[.10] px-3 py-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:border-white/[.12] dark:hover:text-zinc-100"
+            className="flex items-center gap-2 rounded-full border border-black/[.10] px-3 py-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:border-white/[.12] dark:text-zinc-400 dark:hover:text-zinc-100"
           >
             <span aria-hidden>⌕</span>
             <span className="hidden md:inline">Search</span>

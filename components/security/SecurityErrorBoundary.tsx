@@ -39,7 +39,7 @@ export default class SecurityErrorBoundary extends React.Component<Props, State>
     return (
       <div role="alert" data-error-boundary={this.props.surface} className="mx-auto my-8 w-full max-w-md rounded-2xl border border-rose-500/30 bg-rose-500/[.04] p-5 text-center">
         <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-100">Something went wrong in {this.props.surface}.</p>
-        <p className="mt-1 text-[13px] text-zinc-500">{error.message}</p>
+        <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">{error.message}</p>
         <p className="mt-2 font-mono text-[11px] text-zinc-400" data-error-reference>Reference: {error.reference}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2 text-[13px]">
           {error.retryable && <button type="button" onClick={this.reset} data-error-retry className="rounded-full bg-zinc-900 px-4 py-1.5 font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">Try again</button>}

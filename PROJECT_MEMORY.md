@@ -52,6 +52,7 @@ pending Product Owner approval).
   There is no separate durable skip record. Spiritual options are voluntary.
   Validation and deployment status are recorded in the change log below.
 
+- 2026-12-16 — AI endpoint privacy hardening (PR #124, review branch): replaced raw exception-message logging in `app/api/ai/route.ts` and `app/api/embed/route.ts`. Provider JSON parsing errors can contain response fragments derived from what the person wrote. **Superseded in its final form by LIFEOS-CONSENT**, which logs a bounded classification (`errorClass`) rather than PR #124's fixed message, so an operator can still distinguish an expired key from a rate limit from a parse bug. The deterministic fallback and the response contract are unchanged. Also made the dated capture smoke assertion independent of the weekday.
 
 - Date: 2026-07-18
 - **LIFEOS-025 — Generation 1 Hardening, Coherence & Daily Use: implemented.**
@@ -5282,6 +5283,207 @@ connectors require repeated beta demand **and** stable API support, both.
   generation, conflict UX, resolution persistence, stale-client browser torture,
   retry/idempotency semantics. The existing layer is deliberately preserved as
   its groundwork — not deleted, not partially wired.
+
+---
+
+## Consent control, asserted in a browser — 2026-12-22
+
+The gap this branch recorded against itself — *"the rendered consent control has
+no browser-level assertion … a Privacy Center smoke is worth adding"* — is now
+`scripts/smoke-108-privacy-consent.cjs`, 18 assertions, registered in the runner.
+
+**What it can reach, and what it cannot.** `signedIn` comes from Supabase, which
+a smoke build does not configure, so the browser cannot reach the signed-in
+branches at all. That bounds this suite to the signed-out, provider-unconfigured
+path — which is not the leftover case but the default every new install and
+every signed-out visitor lands on, and the one where a mistake is worst: a
+toggle rendered there would invite a decision the server refuses anyway
+(`10.3 the server refuses a signed-out caller regardless of the view`). The
+signed-in branches stay covered by the deterministic store suite alone. The gap
+is narrowed, not closed; closing it needs a configured project, which is B1/B2.
+
+It also asserts that loading the consent screen sends **no request off this
+machine** — worth stating rather than assuming, on the one page whose subject is
+that nothing leaves without permission.
+
+**Distinguishing proof, and what the first attempt taught.** Removing the
+`signedIn` guard from the render produced no toggle and the suite stayed green:
+the signed-out path is guarded TWICE, because `refreshConsent` is itself gated
+on `signedIn`, so `consent.resolved` never becomes true and the second guard
+holds. Defence in depth, found by a mutation failing to bite. Rendering a switch
+past every guard fails four assertions across both viewports and after a reload.
+Restored.
+
+**One assertion had to be narrowed before it was right.** A section-wide regex
+for "a choice was already made" matched the locus label *"Sent to an outside AI
+service you authorized"* — a definition of that destination, not a report about
+anyone. It now reads the status copy with the loci list removed. Same false
+positive that smoke-083's urgency check needed narrowing for.
+
+**Contrast on the new surface.** `AiConsentControl.tsx` is new on this branch, so
+the convergence on `text-zinc-500 dark:text-zinc-400` never touched it: eight
+class attributes were a bare `text-zinc-400` (2.54:1 on the paper background) or
+a `text-zinc-500` with no dark variant (4.08:1 in dark). Both now follow the
+convention. Measured on the rendered page with the canvas doing the lab()->sRGB
+conversion: **4.67:1 light, 7.51:1 dark**, against 4.08:1 before in dark. A first
+measurement that parsed `lab(...)` as if it were RGB reported 17.89 and 1.16 and
+was discarded as invalid rather than believed. The three signed-in-only
+paragraphs were changed by the same rule but cannot be rendered in this harness,
+so they are verified by the rule and not by measurement.
+
+**Still open:** `/privacy` is not in `CONTRAST_SURFACES` on the accessibility
+branch, so this surface would have shipped unswept even after that work merges.
+Adding it belongs with whichever of the two lands second.
+
+## Consent integration onto current main — 2026-12-22
+
+`beta/external-ai-consent` (PR #125) and `fix/ai-safe-error-logging-20261216`
+(PR #124) brought together on one branch over `main` at `474a657`. Both were
+`mergeable_state: dirty`; neither had moved since it was last recorded (#124
+still at `3705804`).
+
+**The logging fix was already covered, and better.** PR #124 replaced
+`e.message` with a FIXED string, which leaks nothing and says nothing.
+LIFEOS-CONSENT had independently replaced the same two call sites with
+`errorClass(e)` — a bounded vocabulary (`http_401`, `AbortError`, a stripped
+and length-capped vendor code, else a constructor name) that structurally
+cannot emit free text. The merge keeps the classification on both routes; #124's
+smoke-103 weekday fix is taken as-is. The PROJECT_MEMORY bullet describing
+#124's fixed-message form was corrected rather than copied, because that form is
+not what ships.
+
+**The four properties the sprint asked to prove were already proven**, by
+`scripts/inject-ai-consent.cjs` driving the real handlers with `fetch` replaced
+by a counter: absent consent (2.1, 2.2 "no socket was opened either"),
+revocation (4.1, 10.7), a failed read (5.1, 5.2 — never the last known yes), and
+cross-account (7.1-7.3, 6.1-6.3). The database half is independent: the `0049:`
+rehearsal block proves user B cannot read, write as, or reassign user A's row,
+and that revocation is a flag the table grants no DELETE for.
+
+**What was missing was the shape of the hole, not the hole itself.** The harness
+proves the two gated handlers refuse; it can say nothing about a handler it does
+not know exists. Four features landed on main after this branch was cut — daily
+practice, timers, guided sessions, the Idea atlas — and none of them opens an
+external path (checked by reading every egress call site). But that is a fact
+about today. `audit:consent` now also pins the SET of files allowed to reach a
+host we do not control, with a reason for each, and asserts that both gated
+handlers still consult the gate and name their own processor. A same-origin
+`fetch("/api/...")` needs no entry; anything else must be named or the audit
+fails. `lib/billing/subscriptionStore.ts` is tracked separately as a same-origin
+call the scan cannot resolve statically, and the claim is re-verified rather
+than trusted: every `postForUrl()` call must pass a literal `/` path.
+
+**Distinguishing proof.** Adding `fetch("https://api.anthropic.com/v1/messages")`
+to `components/routine/GuidedPractice.tsx` — a new feature quietly calling a
+provider — fails E1 and names the file and URL. Making the AI route ignore its
+own verdict (`if (false && !verdict.allow)`) fails eight assertions including
+`2.1 with no consent row the provider is NOT contacted`, which reports the URL
+the instrumented boundary recorded. Both mutations were verified to have applied
+by hash before being trusted, after a first attempt silently no-opped on a
+wrong target string. Both restored; baseline re-verified.
+
+**Deployment ordering, which 0049 changes.** Migration first, then the app, then
+the provider keys. App-before-migration is safe: the gate reads a missing table,
+resolves to `unreadable`, and refuses. The one unsafe combination is a build
+that PREDATES the gate serving while keys are set — it has no gate to consult,
+and the table cannot restrain code that never reads it. So the founder checklist
+now requires removing `ANTHROPIC_API_KEY` and `EMBEDDING_API_KEY` BEFORE
+promoting an older deployment; its previous claim that "an older frontend runs
+against the newer database without harm" was true of every earlier migration and
+is not true of this one. The migration itself needs no rollback: dropping the
+table would destroy the dated record of withdrawal.
+
+Validation on the integration branch: tsc clean; lint 0 errors / 5 pre-existing
+warnings; `npm test` 6990/6990 across 75 suites plus 6/6 harnesses; build PASS;
+`audit:security` PASS (consent 43/43, egress 7/7, billing 16/16, extract 28+90,
+RLS, secrets, routes, auth, deps); `release:migrations` **229/229** on real
+PostgreSQL 16 with real pgvector.
+
+**Open, and for the founder:** slot 0050 is reserved by
+`ALLOWED_RELEASE_FIX_MIGRATION` for `0050_v1_release_fix.sql`, while the private
+PR #125 follow-up candidate adds `0050_ai_consent_atomic_patch.sql`. Those
+cannot both be 0050. Not resolved here. B1 and B2 remain OPEN; LifeOS remains
+Late Stage 0.
+
+## LIFEOS-CONSENT — External AI consent, server-enforced (2026-12-18)
+
+Branch `beta/external-ai-consent`, from `main` at `6704b2c`. Migration **0049**.
+
+**North star:** *"nothing a person writes reaches another company unless that person said it
+could."*
+
+**What was true before.** With `ANTHROPIC_API_KEY` set, a signed-in person's text went to
+Anthropic the moment they used a Reading or reflection surface. Nobody was asked, there was no
+record of a decision, nothing to revoke, and the interface drew no distinction between work done
+by deterministic code and work sent to a third party. That is what the route was written to do, in
+a build where the key was expected to be absent — which makes it a defect the day the key is set,
+and a deployment decision is not a safe place to leave that implicit.
+
+**One gate, on the server.** `guardCostBearingRoute` → `externalProcessingAllowed` →
+`evaluateConsent` → the provider call, or not. `lib/ai/consent.ts` holds the pure policy and the
+copy; `lib/ai/consent-server.ts` reads `public.ai_consent` **through the caller's own
+`Authorization` header**, so the database and not the code is what makes reading another person's
+consent impossible. There is no server-side ownership check that could be written wrong, because
+there is none.
+
+**Five states, and the distinctions that matter.** `granted` · `no_external_provider` (nothing is
+configured, so nothing can leave — reported separately so it can never be mistaken for a refusal
+the person made) · `no_identity` · `never_asked` · `withheld` · `revoked` · `unreadable`. The
+`undefined`-vs-`null` split — *the read failed* versus *they were never asked* — is carried end to
+end, and the Privacy Center renders the first as "we couldn't check" rather than as an unticked
+box. An "off" a person did not set invites them to tick it believing they are changing something.
+
+**No duplicate source of truth.** Reuses the existing API-route layer, the existing
+`useSyncExternalStore` projection shape (`lib/ai/consentStore.ts`, modelled on
+`subscriptionStore`), and the existing `StoredVector.model` field. `CLIENT_CONTRACT` was
+deliberately **not** bumped: nothing client-visible depends on the consent row.
+
+**Failing closed is cheap by construction.** Every AI task already has a deterministic counterpart
+that the route serves when no key is configured. Refusing costs a better answer, never data or the
+ability to work. The copy says exactly that and never claims the work happened on the person's
+device — it did not; the deterministic answer is computed in the route handler, on the app server,
+and `locus` reports the three places separately for that reason.
+
+**Three defects found by my own gates, not by inspection:**
+
+- **F8** — `cosine` truncated to the shorter of two vectors (`Math.min`), and embedding staleness
+  was keyed on content hash alone. Together those meant a change of `EMBEDDING_MODEL` would
+  silently compare incompatible vectors and never re-embed. Latent rather than active: the one
+  production caller (`StudyPanel`) passes no vectors. Fixed at the root — mismatched lengths score
+  0, retrieval filters to the query's own model, and the index treats a model change as staleness.
+- **F9** — a failed consent write had its own error message wiped by the re-read that followed it,
+  so a person who clicked a privacy control saw the switch spring back and no explanation. Caught
+  by assertion 8.3 of the new suite.
+- **F10** — `globalThis.navigator = { onLine: false }` does not work on Node ≥18; the global is an
+  accessor with no setter and the assignment is silently discarded. Three harnesses do exactly
+  that, so the offline branch of `probeCompatibility` had **no coverage at all**. Fixed with
+  `Object.defineProperty` and documented in place.
+
+**One decision recorded rather than taken silently.** `ai_consent` grants **no DELETE**, so
+withdrawal is a dated flag and not an erasure — there has to be a durable answer to "did I ever
+authorise this, and when did I stop". That is only defensible because the row holds two flags and
+two timestamps and none of the person's writing, and because `on delete cascade` removes it with
+the account. Both are now asserted against a real cluster rather than claimed in a comment.
+
+**Proof.** 43 route assertions (`npm run audit:consent`, provider stubbed at the socket and
+outbound URLs captured) · 67 pure/store assertions (`lib/ai/consent-selftest.ts`) · 8 live-Postgres
+`0049:` assertions. Four mutations, each reverted: disabling the AI route's gate failed **14**
+assertions with `https://api.anthropic.com/v1/messages` in the captured outbound list; removing the
+account-switch reset failed 3; folding an unreadable record as "off" failed 4; and on the
+compatibility side, removing `invalidateCompatibility` on adapter swap and treating offline as
+compatible failed J7 and J12.
+
+**Gates:** `npm test` 6910/6910 across 72 suites, PASS at all five CI clock/TZ combinations ·
+`audit:security` PASS · **rehearsal 229/229 on real PostgreSQL 16.15 + pgvector 0.6.0, genuinely
+run** · `release:export` 14/14 · lint 0 errors · tsc 0 errors · build PASS.
+
+**Not in this sprint, and worth naming:** the rendered consent control has no browser-level
+assertion — the deterministic coverage drives the store and the routes, and the UI is asserted only
+through its data attributes. A Privacy Center smoke is worth adding. Also: CI runs the browser
+smokes with no `TZ` and no `--clock`, so browser-test date determinism is asserted by one pinned
+clock inside one script rather than by the matrix the self-tests get.
+
+**B1 and B2 remain OPEN and untouched. LifeOS remains Late Stage 0.**
 
 
 ## Daily practice change log — 2026-12-21

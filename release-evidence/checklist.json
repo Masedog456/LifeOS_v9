@@ -11,7 +11,7 @@
     },
     {
       "section": "migrations",
-      "item": "Chain 0001→0031 applies clean; idempotent x3; checkpoints upgrade",
+      "item": "Chain 0001→0033 applies clean; idempotent x3; checkpoints upgrade",
       "owner": "persistence",
       "evidence": "scripts/migration-rehearsal.mjs",
       "status": "done",
@@ -20,7 +20,7 @@
     },
     {
       "section": "migrations",
-      "item": "No new migration beyond an allowed 0032 release fix",
+      "item": "No new migration beyond an allowed 0034 release fix",
       "owner": "persistence",
       "evidence": "lib/release/migrations isAllowedReleaseFixMigration + audit",
       "status": "done",
@@ -40,7 +40,7 @@
       "section": "rls",
       "item": "Every user-owned table has RLS + required policies",
       "owner": "security",
-      "evidence": "npm run audit:rls (54 tables PASS)",
+      "evidence": "npm run audit:rls (55 tables PASS)",
       "status": "done",
       "blocker": "blocker",
       "date": "2026-08-01"

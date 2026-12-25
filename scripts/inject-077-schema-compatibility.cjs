@@ -123,6 +123,25 @@ async function attach(b) {
   await P.probeCompatibility();
 }
 
+/**
+ * Drive `navigator.onLine`, which is what `isOffline()` in lib/persistence.ts
+ * actually reads.
+ *
+ * `globalThis.navigator = { onLine: false }` does NOT work on Node 18+: the
+ * global is an accessor with a getter and NO setter, so a plain assignment is
+ * silently discarded in sloppy mode and `navigator.onLine` stays `undefined`.
+ * Several harnesses in this directory assign it that way and have therefore
+ * never changed anything — they happened to be asking for the default
+ * ("online"), so nothing ever looked wrong. The consequence is that the
+ * offline branch of `probeCompatibility` had no coverage at all before section
+ * J, which is exactly the sort of thing a readiness audit is for.
+ */
+function setOnline(online) {
+  Object.defineProperty(globalThis, "navigator", {
+    value: { onLine: online }, configurable: true, writable: true, enumerable: true,
+  });
+}
+
 /** A world with one guarded record and one unguarded one, both edited. */
 function world(tag) {
   return { ...e(),
@@ -383,6 +402,106 @@ function world(tag) {
       !/guarded_notes|guarded_next_actions/.test(adapter));
     ok("I10 §13 no database noun reaches the user-facing message",
       !/rpc|migration|postgres|schema_migrations/i.test(K.compatibilityMessage("partially_compatible", true) ?? ""));
+  }
+
+  /* ================================================================
+   * J. The five scenarios the readiness audit found undocumented.
+   *
+   * Local-only, signed-out, account switching, offline recovery and an
+   * unavailable contract were all claimed to work and none was asserted. They
+   * are added here, against the SAME mechanism the rest of this file drives —
+   * no second compatibility path was built to make them testable, because a
+   * scenario proved against a purpose-built stand-in is not proved.
+   *
+   * Four of the five were already covered in substance: an unavailable
+   * contract by B2–B4 and F1–F5, offline recovery by D1–D4 and H1–H5, local
+   * continuation under a gate by C8/E3/F3. What was genuinely missing is the
+   * case where there is NO SERVER AT ALL — local-only and signed-out — and the
+   * case where the server changes identity underneath a cached verdict.
+   * ================================================================ */
+  {
+    // ---- Local-only / signed out: no remote, so nothing to be compatible with.
+    store.clear();
+    P.__setRemoteForTest(null);
+    P.invalidateCompatibility();
+    const v = await P.probeCompatibility();
+    ok("J1 §14 a local-only session has no verdict to make, and makes none",
+      v.state === "unknown" && v.gatedDomains.length === 0, JSON.stringify(v));
+    ok("J2 §14 …and is NOT reported as incompatible or as a client too old",
+      v.state !== "incompatible" && v.state !== "partially_compatible" && v.clientTooOld === false,
+      JSON.stringify(v));
+
+    const before = P.__compatProbeCount();
+    const localWorld = world("local-only");
+    P.saveLocalOnly({ ...e() });
+    P.saveState(localWorld);
+    await P.__flushNowForTest(localWorld);
+    const localStored = JSON.parse(store.get("lifeos.mvp.v1") || "{}");
+    ok("J3 §9 every domain still writes locally, guarded ones included",
+      localStored.notes?.[0]?.body === "note local-only"
+      && localStored.nextActions?.[0]?.title === "action local-only"
+      && localStored.goals?.[0]?.title === "goal local-only",
+      JSON.stringify({ n: localStored.notes?.length, a: localStored.nextActions?.length, g: localStored.goals?.length }));
+    ok("J4 §30 a signed-out session never asks the database anything",
+      P.__compatProbeCount() === before, `${P.__compatProbeCount() - before} probe(s)`);
+    ok("J5 §13 nothing is said to a person who has no server to be told about",
+      P.compatibilityNotice() === null, String(P.compatibilityNotice()));
+
+    // ---- Account switching: a verdict belongs to the server it was read from.
+    store.clear();
+    const oldDb = backend({ contractPayload: { contract: 1, min_client_contract: 1, capabilities: {} }, guardMissing: true });
+    await attach(oldDb);
+    ok("J6 the first account's server gates its guarded domains",
+      P.getCompatibility().state === "partially_compatible", P.getCompatibility().state);
+
+    // Signing in as somebody else — the real path invalidates before re-probing.
+    const freshDb = backend({ contractPayload: FULL });
+    P.__setRemoteForTest(new SupabasePersistenceAdapter(freshDb.client));
+    ok("J7 attaching a different account drops the previous verdict rather than carrying it",
+      P.getCompatibility().state === "unknown" && P.getCompatibility().gatedDomains.length === 0,
+      JSON.stringify(P.getCompatibility()));
+    await P.probeCompatibility();
+    ok("J8 …and the new server is then evaluated on its own answer",
+      P.getCompatibility().state === "compatible", JSON.stringify(P.getCompatibility()));
+
+    const switched = world("account-b");
+    P.saveLocalOnly({ ...e() });
+    P.saveState(switched);
+    await P.__flushNowForTest(switched);
+    ok("J9 the second account's guarded writes are not held by the first account's gate",
+      freshDb.rows("notes").length === 1 && freshDb.rows("next_actions").length === 1,
+      JSON.stringify({ n: freshDb.rows("notes").length, a: freshDb.rows("next_actions").length }));
+    ok("J10 and nothing of the second account's reached the first account's server",
+      oldDb.rows("notes").length === 0 && oldDb.rows("next_actions").length === 0);
+
+    // ---- Offline: not knowing is not incompatibility, and recovery is not a reset.
+    store.clear();
+    const flaky = backend({ contractPayload: FULL });
+    await attach(flaky);
+    ok("J11 the session starts compatible", P.getCompatibility().state === "compatible");
+
+    setOnline(false);
+    P.invalidateCompatibility();
+    const offline = await P.probeCompatibility();
+    ok("J12 §14 going offline with no cached server answer is 'unavailable', not 'incompatible'",
+      offline.state === "unavailable" && offline.clientTooOld === false, JSON.stringify(offline));
+
+    const offlineWorld = world("offline");
+    P.saveState(offlineWorld);
+    const offlineStored = JSON.parse(store.get("lifeos.mvp.v1") || "{}");
+    ok("J13 §9 work done offline is durable locally",
+      offlineStored.notes?.[0]?.body === "note offline", JSON.stringify(offlineStored.notes?.[0]?.body));
+
+    const probesBeforeReconnect = P.__compatProbeCount();
+    setOnline(true);
+    await P.probeCompatibility();
+    ok("J14 §26 reconnecting re-reads the contract", P.__compatProbeCount() === probesBeforeReconnect + 1);
+    ok("J15 §26 …and recovers to compatible", P.getCompatibility().state === "compatible", P.getCompatibility().state);
+    await P.__flushNowForTest(offlineWorld);
+    ok("J16 §26 the work queued while offline flushes — recovery needs no destructive reset",
+      flaky.rows("notes").some((r) => r.body === "note offline"),
+      JSON.stringify(flaky.rows("notes").map((r) => r.body)));
+    setOnline(true);
   }
 
   const failed = results.filter((r) => !r.p);

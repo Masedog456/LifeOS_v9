@@ -65,7 +65,7 @@ export default function ActionQueue() {
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Next actions</h1>
-          <p className="mt-0.5 text-sm text-zinc-500">What can you concretely do next? You choose what matters — nothing is generated or prioritized for you.</p>
+          <p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">What can you concretely do next? You choose what matters — nothing is generated or prioritized for you.</p>
         </div>
         <div className="flex shrink-0 gap-1.5">
           <button type="button" onClick={() => { setPrefill({}); setCreating((v) => !v); }} className="rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white dark:bg-zinc-100 dark:text-zinc-900">+ New action</button>

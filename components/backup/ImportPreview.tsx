@@ -54,7 +54,7 @@ export default function ImportPreview() {
     <div className="flex flex-col gap-5" data-import-center>
       <section className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
         <h2 className="text-sm font-semibold">Import from a LifeOS archive</h2>
-        <p className="mt-1 text-sm text-zinc-500">Preview every change before anything is written. Destructive restores need explicit confirmation.</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Preview every change before anything is written. Destructive restores need explicit confirmation.</p>
         <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-full border border-black/[.12] px-4 py-1.5 text-[13px] dark:border-white/[.15]">
           <input type="file" accept="application/json,.json" className="sr-only" data-import-file onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); }} />
           Choose archive…
@@ -65,7 +65,7 @@ export default function ImportPreview() {
       {preview && (
         <section className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]" data-import-preview>
           <div className="mb-2 flex items-center gap-2 text-[13px]">
-            <span className="text-zinc-500">Mode:</span>
+            <span className="text-zinc-500 dark:text-zinc-400">Mode:</span>
             <button type="button" onClick={() => rePreview("merge")} className={`rounded-full px-3 py-0.5 ${mode === "merge" ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "border border-black/[.12] dark:border-white/[.15]"}`}>Merge</button>
             <button type="button" onClick={() => rePreview("replace")} className={`rounded-full px-3 py-0.5 ${mode === "replace" ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900" : "border border-black/[.12] dark:border-white/[.15]"}`}>Replace</button>
           </div>

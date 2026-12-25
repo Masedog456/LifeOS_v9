@@ -14,6 +14,7 @@
  * Run against a production build on :3111 with LIFEOS_ENABLE_DEV_ROUTES=1.
  */
 const { chromium } = require("playwright-core");
+const { PINNED_CONTEXT, dayKey, instantAt, pinClock } = require("./lib/pinned-day.cjs");
 
 const BASE = process.env.BASE || "http://localhost:3111";
 const KEY = "lifeos.mvp.v1";
@@ -24,8 +25,10 @@ const ok = (n, p, d) => { results.push({ n, p, d, vp: VP }); console.log(`${p ? 
 const DOMAINS = ["captures","proposals","beliefs","sources","feedback","comparisons","inquiries","megathreads","reflections","practices","reviews","reasonings","embeddings","decisions","formationSessions","concepts","conceptRelationships","principles","frameworks","knowledgeProjects","researchProjects","dialogueSessions","tensions","syntheses","recommendations","documents","citations","workspaces","sessions","goals","projects","dailyReviews","nextActions","actionDependencies","actionTemplates","planningAssignments","focusSessions","maintenanceEvents","duplicateCandidates","savedInsightViews","notes","protocols","constitutionElements","constitutionRevisions","events","recurrenceCompletions"];
 const EMPTY = () => Object.fromEntries(DOMAINS.map((d) => [d, []]));
 
-const dk = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const at = (o = 0, h = 9) => `${dk(o)}T${String(h).padStart(2, "0")}:00:00.000Z`;
+// Days relative to the PINNED instant, never the real clock — see
+// `scripts/lib/pinned-day.cjs` for the defect this ends (F15).
+const dk = dayKey;
+const at = instantAt;
 
 const act = (p) => ({
   description: "", status: "open", notes: "", linkedEntityRefs: [], tags: [],
@@ -117,8 +120,9 @@ const rows = (page) => page.evaluate(() =>
                     { label: "MOBILE", viewport: { width: 390, height: 844 }, mobile: true }]) {
     VP = vp.label;
     const isMobile = vp.mobile;
-    const ctx = await browser.newContext({ viewport: vp.viewport, isMobile, hasTouch: isMobile });
+    const ctx = await browser.newContext({ ...PINNED_CONTEXT, viewport: vp.viewport, isMobile, hasTouch: isMobile });
     const page = await ctx.newPage();
+    await pinClock(page);
     page.on("pageerror", (e) => errors.push(`${VP}: ${e.message}`));
     await seed(page, WORLD());
 

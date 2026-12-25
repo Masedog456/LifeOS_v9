@@ -40,6 +40,9 @@ import { mockOutlines, mockSectionDraft, type MockOutlineContext, type MockSecti
 import { mockFollowups, mockInterviewSynthesis } from "@/lib/mockInterview";
 import { mockCaptureCandidates } from "@/lib/mockCapture";
 import { guardCostBearingRoute, rateLimit } from "@/lib/security/api-auth";
+import { consentMessage } from "@/lib/ai/consent";
+import { externalProcessingAllowed } from "@/lib/ai/consent-server";
+import { errorClass } from "@/lib/security/error-class";
 
 export const maxDuration = 30;
 export const runtime = "nodejs";
@@ -1151,12 +1154,58 @@ export async function POST(request: Request) {
     return NextResponse.json({ result: mockFor(input), source: "mock" });
   }
 
+  /*
+   * LIFEOS-CONSENT — the last gate before anything leaves this machine.
+   *
+   * Placed here, after validation and immediately before `callAnthropic`, so
+   * that there is no path from a request to the provider that does not pass it.
+   * A refusal is not an error: every task has a deterministic counterpart and
+   * the route already serves it when no key is set, so withholding consent
+   * returns the same honest result that a key-less build returns.
+   *
+   * `consent` is reported in the response so the interface can say where the
+   * answer came from rather than implying a model was consulted.
+   */
+  const verdict = await externalProcessingAllowed({
+    request,
+    processor: "ai",
+    providerConfigured: true,
+    userId: guard.userId,
+  });
+  if (!verdict.allow) {
+    // `app-server`, not `on-device`: `mockFor` is deterministic but it runs in
+    // this handler, so the text did leave the device even though it reached no
+    // third party. Most of LifeOS's reasoning genuinely is on-device and never
+    // calls this route at all — but this response is not that, and labelling it
+    // so would be the overclaim the notice copy is written to avoid.
+    return NextResponse.json({
+      result: mockFor(input),
+      source: "mock",
+      locus: "app-server",
+      consent: verdict.reason,
+      notice: consentMessage(verdict),
+    });
+  }
+
   try {
     const result = await callAnthropic(key, input);
-    return NextResponse.json({ result, source: "ai" });
+    return NextResponse.json({ result, source: "ai", locus: "external-provider" });
   } catch (e) {
-    const reason = e instanceof Error ? e.message : "unknown";
-    console.error(`[ai] task=${input.task} failed: ${reason}; serving mock`);
-    return NextResponse.json({ result: mockFor(input), source: "mock", degraded: true });
+    /*
+     * Log a CLASSIFICATION, never the exception.
+     *
+     * A parser error can embed provider output, and provider output is derived
+     * from what the person wrote — so `e.message` is potentially their content
+     * and must not reach a log. But logging nothing at all was the other
+     * mistake: with no error tracking configured, this line is the only signal
+     * production has, and "failed" alone cannot distinguish an expired key from
+     * a rate limit from a parse bug, which have nothing in common to do about
+     * them. `errorClass` yields a bounded vocabulary — a status code, an abort,
+     * an error's constructor name — and can emit no free text.
+     */
+    console.error(`[ai] task=${input.task} failed (${errorClass(e)}); serving mock`);
+    // The answer is local, but the text was already sent out before the failure,
+    // so the label has to say so.
+    return NextResponse.json({ result: mockFor(input), source: "mock", degraded: true, locus: "external-provider" });
   }
 }

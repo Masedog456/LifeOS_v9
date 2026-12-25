@@ -32,7 +32,7 @@ function ReadingHome() {
   const pinnedDocs = mounted ? getPinned(state).filter((p) => p.kind === "document") : [];
 
   if (!mounted) {
-    return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-400">Opening your library…</p></main>;
+    return <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-10"><p className="text-sm text-zinc-500 dark:text-zinc-400">Opening your library…</p></main>;
   }
 
   return (
@@ -40,7 +40,7 @@ function ReadingHome() {
       <header className="mb-6 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Reading</h1>
-          <p className="mt-1 text-sm text-zinc-500">Import a document and gradually turn it into captures, beliefs, concepts, and research — every derived record keeps a citation home. {dash.streakDays > 0 && <span className="text-emerald-600 dark:text-emerald-400">🔥 {dash.streakDays}-day streak</span>}</p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Import a document and gradually turn it into captures, beliefs, concepts, and research — every derived record keeps a citation home. {dash.streakDays > 0 && <span className="text-emerald-600 dark:text-emerald-400">🔥 {dash.streakDays}-day streak</span>}</p>
           <div className="mt-1.5"><SyncStatus /></div>
         </div>
         <button type="button" onClick={() => setShowImport((v) => !v)} className="shrink-0 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:opacity-90 dark:bg-zinc-100 dark:text-zinc-900">＋ Add reading</button>
@@ -49,7 +49,7 @@ function ReadingHome() {
       {showImport && <AddReadingPanel onDone={(id) => router.push(`/document/${id}`)} onCancel={() => setShowImport(false)} />}
 
       {dash.total === 0 && !showImport ? (
-        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:border-white/[.12]">
+        <div className="rounded-2xl border border-dashed border-black/[.10] p-6 text-sm text-zinc-500 dark:text-zinc-400 dark:border-white/[.12]">
           <p>Nothing here yet. Upload a PDF, Word doc, or text file — or paste an article — to start reading inside LifeOS.</p>
           <button type="button" onClick={() => setShowImport(true)} className="mt-2 rounded-full border border-black/[.12] px-4 py-2 text-sm hover:bg-black/[.04] dark:border-white/[.15] dark:hover:bg-white/[.06]">Add your first reading →</button>
         </div>
@@ -69,7 +69,7 @@ function ReadingHome() {
             <Section title="Recent highlights">
               {dash.recentHighlights.map((h) => (
                 <Link key={h.id} href={`/document/${h.documentId}?passage=${h.passageId}&highlight=${h.id}`} className="block rounded-lg border-l-2 border-amber-400 py-1 pl-3 text-sm text-zinc-700 hover:underline dark:text-zinc-200">
-                  “{h.text.length > 100 ? h.text.slice(0, 99) + "…" : h.text}” <span className="text-[11px] text-zinc-400">· {h.documentTitle}</span>
+                  “{h.text.length > 100 ? h.text.slice(0, 99) + "…" : h.text}” <span className="text-[11px] text-zinc-500 dark:text-zinc-400">· {h.documentTitle}</span>
                 </Link>
               ))}
             </Section>
@@ -78,7 +78,7 @@ function ReadingHome() {
             <Section title="Recent notes">
               {dash.recentAnnotations.map((a) => (
                 <Link key={a.id} href={`/document/${a.documentId}?passage=${a.passageId}`} className="block py-1 text-sm text-zinc-700 hover:underline dark:text-zinc-200">
-                  {a.text.length > 100 ? a.text.slice(0, 99) + "…" : a.text} <span className="text-[11px] text-zinc-400">· {a.documentTitle}</span>
+                  {a.text.length > 100 ? a.text.slice(0, 99) + "…" : a.text} <span className="text-[11px] text-zinc-500 dark:text-zinc-400">· {a.documentTitle}</span>
                 </Link>
               ))}
             </Section>

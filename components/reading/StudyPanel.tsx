@@ -74,7 +74,7 @@ function CitationList({ doc, cites, onJump }: { doc: ReadingDocument; cites: Sou
             >
               <span className="font-medium text-zinc-800 dark:text-zinc-100">{c.page ? `${doc.title}, p. ${c.page}` : doc.title}</span>
               {" — "}
-              <span className="text-zinc-500">“{c.snippet}{c.snippet.length >= 160 ? "…" : ""}”</span>
+              <span className="text-zinc-500 dark:text-zinc-400">“{c.snippet}{c.snippet.length >= 160 ? "…" : ""}”</span>
             </button>
           </li>
         ))}
@@ -228,14 +228,14 @@ export default function StudyPanel({ doc, sectionId, onJump }: { doc: ReadingDoc
 
       {mode === "study" && (
         <div className="flex flex-col gap-4">
-          <p className="text-[11px] text-zinc-400">Generated study aids, drawn from this document&apos;s own passages. Nothing here changes your beliefs or Knowledge — save what you find useful.</p>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Generated study aids, drawn from this document&apos;s own passages. Nothing here changes your beliefs or Knowledge — save what you find useful.</p>
           <div>
             <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-zinc-400">Key ideas</h4>
             <ul className="flex flex-col gap-2">
               {study.keyIdeas.map((k, i) => (
                 <li key={`${k.ref.passageId}:${i}`} className="rounded-lg bg-black/[.02] p-2.5 text-[13px] dark:bg-white/[.03]">
                   <button type="button" onClick={() => onJump(k.ref.passageId)} className="text-left text-zinc-800 underline-offset-2 hover:underline dark:text-zinc-100">
-                    {k.text} {k.ref.page ? <span className="text-[11px] text-zinc-400">· p. {k.ref.page}</span> : null}
+                    {k.text} {k.ref.page ? <span className="text-[11px] text-zinc-500 dark:text-zinc-400">· p. {k.ref.page}</span> : null}
                   </button>
                   <SaveRow doc={doc} passageId={k.ref.passageId} text={k.text} title={k.text} origin="original_source" onSaved={flashSaved} />
                 </li>

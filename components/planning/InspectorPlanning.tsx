@@ -40,7 +40,7 @@ export default function InspectorPlanning({ kind, id }: { kind: string; id: stri
           <button key={h} type="button" data-plan-move={h} onClick={() => { setPlanningHorizon(ref, h); toast({ kind: "success", message: `Moved to ${HORIZON_LABEL[h]}` }); }} className="rounded-full border border-black/[.12] px-2 py-0.5 text-[10px] text-zinc-500 hover:bg-black/[.04] dark:border-white/[.15] dark:hover:bg-white/[.06]">→ {HORIZON_LABEL[h]}</button>
         ))}
         {info.planned && <button type="button" onClick={() => { removeFromPlanning(ref); toast({ kind: "info", message: "Removed from planning" }); }} className="rounded-full border border-black/[.12] px-2 py-0.5 text-[10px] text-zinc-500 dark:border-white/[.15]">Unplan</button>}
-        <Link href={`/focus?kind=${focusKind}&id=${id}`} className="rounded-full border border-sky-500/40 px-2 py-0.5 text-[10px] text-sky-600 dark:text-sky-400">◉ Focus</Link>
+        <Link href={`/focus?kind=${focusKind}&id=${id}`} className="rounded-full border border-sky-500/40 px-2 py-0.5 text-[10px] text-sky-700 dark:text-sky-400">◉ Focus</Link>
       </div>
     </section>
   );

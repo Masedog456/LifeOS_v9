@@ -227,7 +227,7 @@ function applyChain(db, files) {
 
 function run() {
   const files = migrationFiles();
-  ok("migration files present", files.length === 48, `found ${files.length} migration files, expected 48`);
+  ok("migration files present", files.length === 49, `found ${files.length} migration files, expected 49`);
 
   // 1) Clean apply 0001 -> 0039 on a fresh database.
   createDbWithAuth("rc_clean");
@@ -239,14 +239,15 @@ function run() {
   // LIFEOS-068's 0042 adds TWO public tables (integration_accounts,
   // integration_oauth_states) and one PRIVATE one, which is not counted here
   // because it is deliberately outside `public` — see the credential checks below.
-  // LIFEOS-BILLING's 0048 adds ONE public table (billing_subscriptions).
-  ok("clean apply 0001->0048 (65 public tables)", tableCount === 65, `got ${tableCount} public tables`);
+  // LIFEOS-BILLING's 0048 adds ONE public table (billing_subscriptions);
+  // LIFEOS-CONSENT's 0049 adds ONE more (ai_consent).
+  ok("clean apply 0001->0049 (66 public tables)", tableCount === 66, `got ${tableCount} public tables`);
 
   // 2) Idempotency: re-apply the whole chain twice more on the same DB.
   applyChain("rc_clean", files);
   applyChain("rc_clean", files);
   const tableCount3 = Number(psql("rc_clean", "select count(*) from pg_tables where schemaname='public';").trim());
-  ok("idempotent x3 (stable table count)", tableCount3 === 65, `after 3x got ${tableCount3}`);
+  ok("idempotent x3 (stable table count)", tableCount3 === 66, `after 3x got ${tableCount3}`);
 
   // 3) RLS enabled on every public table + each has policies.
   const noRls = psql("rc_clean", `select c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='r' and c.relrowsecurity=false order by 1;`).trim();
@@ -292,7 +293,7 @@ function run() {
     // exactly the same table count as a clean install — only the number moves as
     // planned migrations add tables. 64 since LIFEOS-068's 0042 added
     // `integration_accounts` and `integration_oauth_states`.
-    ok(`checkpoint upgrade ${id} (through ${through})`, c === 65, `reached ${c} tables`);
+    ok(`checkpoint upgrade ${id} (through ${through})`, c === 66, `reached ${c} tables`);
     psql("postgres", `drop database if exists ${db} with (force);`);
   }
 
@@ -1160,6 +1161,63 @@ function run() {
     const bSeesCompletions = asB(`select count(*) from public.recurrence_completions;`).trim();
     ok("061: user B sees none of user A's completion history", bSeesCompletions === "0", `${bSeesCompletions} rows`);
 
+    /*
+     * 0049 — ai_consent, proved against the database rather than by reading the
+     * policy text. The chain-wide `auth.uid()` check below says every policy
+     * mentions the right function; these say the right things actually happen.
+     *
+     * This table is the one place in LifeOS where a wrong answer sends a
+     * person's journal to a third party, so "the SQL looks correct" is not the
+     * standard it has to meet.
+     *
+     * Both users are re-created first: the 068 cascade assertions above delete
+     * user A on purpose, to prove that removing an account removes its
+     * credentials. Anything after that point has to re-establish its own
+     * fixtures rather than assume the ones it was handed still exist.
+     */
+    psql("rc_clean", `insert into auth.users(id) values ('${A}'), ('${B}') on conflict do nothing;`);
+    ok("0049: a person can record their own consent",
+      tryA(`insert into public.ai_consent(user_id, external_ai) values ('${A}', true);`));
+    const aSees = asA(`select count(*) from public.ai_consent;`).trim();
+    ok("0049: …and read it back", aSees === "1", `${aSees} rows`);
+    const bSeesConsent = asB(`select count(*) from public.ai_consent;`).trim();
+    ok("0049: user B sees none of user A's consent", bSeesConsent === "0", `${bSeesConsent} rows`);
+    // The `with check` on insert: a row cannot be created in another name.
+    ok("0049: user B cannot record consent AS user A",
+      !((sql) => { try { psql("rc_clean", `set role rc_app; set app.uid='${B}'; ${sql}`); return true; } catch { return false; } })(
+        `insert into public.ai_consent(user_id, external_ai) values ('${A}', true);`));
+    // The `with check` on update: an existing row cannot be moved to another name.
+    ok("0049: a consent row cannot be reassigned to another account",
+      !tryA(`update public.ai_consent set user_id = '${B}' where user_id = '${A}';`));
+    // No DELETE policy, so revocation leaves evidence rather than erasing it.
+    const deletedConsent = asA(`delete from public.ai_consent where user_id = '${A}'; select count(*) from public.ai_consent;`).trim();
+    ok("0049: consent cannot be deleted — revocation is a flag, not an erasure",
+      deletedConsent === "1", `${deletedConsent} rows remain`);
+    // Default-deny: a row created without naming the flags authorizes nothing.
+    asA(`delete from public.ai_consent where false;`);
+    psql("rc_clean", `delete from public.ai_consent where user_id = '${A}';`);
+    ok("0049: a row created without naming the flags authorizes nothing",
+      asA(`insert into public.ai_consent(user_id) values ('${A}');
+           select (external_ai or external_embeddings)::text from public.ai_consent where user_id='${A}';`).trim() === "false");
+    psql("rc_clean", `delete from public.ai_consent where user_id = '${A}';`);
+
+    /*
+     * The other half of "there is no DELETE policy".
+     *
+     * Withholding DELETE is only defensible if the record still goes when the
+     * account does — otherwise it is data a person cannot get rid of. The
+     * audit (`scripts/audit-rls.mjs`) states that `on delete cascade` handles
+     * it; this is the assertion that the cascade is real, on a real cluster,
+     * rather than a sentence in a comment.
+     */
+    psql("rc_clean", `insert into auth.users(id) values ('${A}') on conflict do nothing;`);
+    asA(`insert into public.ai_consent(user_id, external_ai) values ('${A}', true);`);
+    psql("rc_clean", `delete from auth.users where id = '${A}';`);
+    const afterCascade = psql("rc_clean", `select count(*) from public.ai_consent where user_id = '${A}';`).trim();
+    ok("0049: deleting the account removes the consent record (cascade)",
+      afterCascade === "0", `${afterCascade} rows survived account deletion`);
+    psql("rc_clean", `insert into auth.users(id) values ('${A}') on conflict do nothing;`);
+
     asA(`delete from public.events where id is not null;`);
   }
 
@@ -1169,6 +1227,148 @@ function run() {
 }
 
 /** Refuse to rehearse unless the server offers the REAL pgvector extension. */
+/**
+ * B2 — two-user isolation, measured on every table rather than argued from three.
+ *
+ * ## The gap this closes
+ *
+ * Isolation was asserted structurally — RLS on, >=1 policy, every policy's text
+ * containing `uid`, `user_id` defaulting to `auth.uid()` — plus BEHAVIOURAL
+ * checks on exactly three tables (events, recurrence_completions, horizons).
+ * The structural half is a substring test: `using (auth.uid() is not null)`
+ * contains `uid`, scopes nothing, and would hand every authenticated user every
+ * row in the table while the rehearsal stayed green. Sixty-two tables rested on
+ * that.
+ *
+ * In the same spirit as SUPABASE_DEFAULT_PRIVILEGES above — a test that cannot
+ * reproduce the hazard it claims to protect against is not evidence.
+ *
+ * ## Why it also proves A CAN see their own rows
+ *
+ * An isolation test alone is passed trivially by `using (false)`: nobody sees
+ * anything, including the owner, and "B sees 0 rows" is perfectly satisfied by a
+ * table nobody can read. So each table is asserted from both sides — the owner
+ * reads their row, the stranger reads nothing. Neither assertion is worth much
+ * without the other.
+ *
+ * ## Why the rows are generated rather than written by hand
+ *
+ * Sixty-five tables. Hand-written fixtures for three of them is precisely how
+ * the other sixty-two came to be covered by a substring match. Required columns
+ * are filled from `information_schema` by type, foreign keys are resolved to a
+ * real parent row, and the pass repeats so a table whose parent is filled later
+ * still gets its turn.
+ */
+function verifyTenantIsolation(db) {
+  const A = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const sup = (sql) => psql(db, sql);
+  const asUser = (uid, sql) => psql(db, `set role rc_app; set app.uid='${uid}'; ${sql}`);
+
+  sup(`insert into auth.users(id) values ('${A}'), ('${B}') on conflict do nothing;`);
+
+  const tables = sup(`select tablename from pg_tables where schemaname='public' order by 1;`)
+    .split("\n").map((x) => x.trim()).filter((x) => /^[a-z_]+$/.test(x));
+
+  const columnsOf = (t) => sup(
+    `select column_name||'~'||data_type||'~'||is_nullable||'~'||coalesce(column_default,'')
+     from information_schema.columns where table_schema='public' and table_name='${t}' order by ordinal_position;`)
+    .split("\n").map((x) => x.trim()).filter(Boolean)
+    .map((r) => { const [name, type, nullable, def] = r.split("~"); return { name, type, nullable, def }; });
+
+  const foreignKeysOf = (t) => Object.fromEntries(sup(
+    `select kcu.column_name||'~'||ccu.table_name||'~'||ccu.column_name
+     from information_schema.table_constraints tc
+     join information_schema.key_column_usage kcu on kcu.constraint_name = tc.constraint_name
+     join information_schema.constraint_column_usage ccu on ccu.constraint_name = tc.constraint_name
+     where tc.constraint_type = 'FOREIGN KEY' and tc.table_schema = 'public' and tc.table_name = '${t}';`)
+    .split("\n").map((x) => x.trim()).filter(Boolean)
+    .map((r) => { const [c, rt, rc] = r.split("~"); return [c, { rt, rc }]; }));
+
+  const literalFor = (col) => {
+    // `expires_at` is not decoration: integration_oauth_states CHECKs that it is
+    // after `created_at`, so a bare now() for both is refused — correctly.
+    if (/expires|expiry|valid_until/.test(col.name)) return "now() + interval '1 hour'";
+    // integration_oauth_states CHECKs `state_hash ~ '^[0-9a-f]{64}$'`. The
+    // constraint is telling us what a valid row is, so satisfy it rather than
+    // work around it: two md5s are exactly 64 hex characters.
+    if (/hash/.test(col.name) && /char|text/.test(col.type)) return "md5(random()::text) || md5(random()::text)";
+    if (/uuid/.test(col.type)) return "gen_random_uuid()";
+    if (/timestamp|date/.test(col.type)) return "now()";
+    if (/bool/.test(col.type)) return "false";
+    if (/int|numeric|real|double/.test(col.type)) return "1";
+    if (/json/.test(col.type)) return `'{}'::jsonb`;
+    if (/ARRAY/.test(col.type)) return `'{}'`;
+    if (/USER-DEFINED|vector/.test(col.type)) return "null";
+    return `'zz'`;
+  };
+
+  const seeded = new Set();
+  const unseeded = {};
+  for (let pass = 0; pass < 6 && seeded.size < tables.length; pass++) {
+    for (const t of tables) {
+      if (seeded.has(t)) continue;
+      const cols = columnsOf(t), fk = foreignKeysOf(t);
+      const required = cols.filter((c) => c.name === "id" || c.name === "user_id" || (c.nullable === "NO" && !c.def));
+      const pairs = []; let waitingOnParent = false;
+      for (const c of required) {
+        if (c.name === "user_id") { pairs.push([c.name, `'${A}'`]); continue; }
+        if (fk[c.name] && c.name !== "id") {
+          const schema = fk[c.name].rt === "users" ? "auth" : "public";
+          const parent = sup(`select ${fk[c.name].rc} from ${schema}.${fk[c.name].rt} limit 1;`).trim();
+          if (!parent) { waitingOnParent = true; break; }
+          pairs.push([c.name, `'${parent}'`]);
+          continue;
+        }
+        pairs.push([c.name, literalFor(c)]);
+      }
+      if (waitingOnParent) { unseeded[t] = "a parent row did not exist yet"; continue; }
+      try {
+        sup(`insert into public.${t}(${pairs.map((p) => p[0]).join(",")}) values (${pairs.map((p) => p[1]).join(",")});`);
+        seeded.add(t); delete unseeded[t];
+      } catch (e) { unseeded[t] = String(e.stderr || e.message || e).replace(/\s+/g, " ").slice(0, 100); }
+    }
+  }
+
+  ok("B2: every public table could be given a row to test with",
+    Object.keys(unseeded).length === 0,
+    Object.entries(unseeded).map(([t, why]) => `${t}: ${why}`).join(" | "));
+
+  // Both directions, per table. Either one alone is passed by a broken policy.
+  const ownerBlind = [], strangerSees = [];
+  for (const t of [...seeded].sort()) {
+    const mine = asUser(A, `select count(*) from public.${t};`).trim();
+    if (mine === "0") ownerBlind.push(t);
+    const theirs = asUser(B, `select count(*) from public.${t};`).trim();
+    if (theirs !== "0") strangerSees.push(`${t}=${theirs}`);
+  }
+  ok(`B2: the owner reads their own row in all ${seeded.size} tables`,
+    ownerBlind.length === 0, `unreadable by their owner: ${ownerBlind.join(", ")}`);
+  ok(`B2: a second account reads NOTHING in all ${seeded.size} tables`,
+    strangerSees.length === 0, `leaked to a stranger: ${strangerSees.join(", ")}`);
+
+  // Reading is not the only way to reach another person's data.
+  const writable = [], deletable = [];
+  for (const t of [...seeded].sort()) {
+    const up = asUser(B, `with x as (update public.${t} set user_id = user_id returning 1) select count(*) from x;`).trim();
+    if (up !== "0") writable.push(`${t}=${up}`);
+    const del = asUser(B, `with x as (delete from public.${t} returning 1) select count(*) from x;`).trim();
+    if (del !== "0") deletable.push(`${t}=${del}`);
+  }
+  ok("B2: a second account can UPDATE nothing of theirs", writable.length === 0, `updatable: ${writable.join(", ")}`);
+  ok("B2: a second account can DELETE nothing of theirs", deletable.length === 0, `deletable: ${deletable.join(", ")}`);
+
+  // Stronger than the substring test: the policy must actually EQUATE a column
+  // to auth.uid(), which `auth.uid() is not null` does not.
+  const unscoped = sup(
+    `select distinct tablename||'.'||policyname from pg_policies where schemaname='public'
+     and coalesce(qual,'')||coalesce(with_check,'') !~ '(auth\\.uid\\(\\) = [a-z_]+|[a-z_]+ = auth\\.uid\\(\\))' order by 1;`).trim();
+  ok("B2: every policy equates a column to auth.uid(), not merely mentions it",
+    unscoped === "", `policies that only mention uid: ${unscoped.replace(/\n/g, ", ")}`);
+
+  sup(`delete from auth.users where id in ('${A}', '${B}');`);
+}
+
 function requireRealPgvector() {
   const avail = psql("postgres", `select coalesce(max(default_version), '') from pg_available_extensions where name = 'vector';`).trim();
   if (!avail) return [`pgvector is not installed for this server — install postgresql-${REQUIRED_PG_MAJOR}-pgvector`];
@@ -1197,6 +1397,7 @@ try {
   if (missingInCluster.length) { teardown(); notRun(missingInCluster); }
   run();
   verifyPgvectorIsReal("rc_clean");
+  verifyTenantIsolation("rc_clean");
 } catch (e) {
   failed = true;
   console.error("REHEARSAL ERROR:", e.message);

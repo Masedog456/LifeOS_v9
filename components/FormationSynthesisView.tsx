@@ -122,7 +122,7 @@ export default function FormationSynthesisView({ session }: { session: Formation
       {s.itemsNeedingEvidence.length > 0 && <Section title="What still needs evidence"><List items={s.itemsNeedingEvidence} /></Section>}
 
       {s.flagged && s.flagged.length > 0 && <Section title="Flagged in review"><List items={s.flagged} className="text-amber-700 dark:text-amber-300" /></Section>}
-      {s.limitations.length > 0 && <Section title="Limitations & coverage"><List items={[...s.limitations, s.coverageNote].filter(Boolean)} className="text-zinc-500" /></Section>}
+      {s.limitations.length > 0 && <Section title="Limitations & coverage"><List items={[...s.limitations, s.coverageNote].filter(Boolean)} className="text-zinc-500 dark:text-zinc-400" /></Section>}
     </div>
   );
 }

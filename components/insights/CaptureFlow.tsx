@@ -16,15 +16,15 @@ export default function CaptureFlow() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Capture flow</h1><p className="mt-0.5 text-sm text-zinc-500">Where captures went in the range. Counts and percentages only.</p></header>
+      <header className="mb-4"><h1 className="text-2xl font-semibold tracking-tight">Capture flow</h1><p className="mt-0.5 text-sm text-zinc-500 dark:text-zinc-400">Where captures went in the range. Counts and percentages only.</p></header>
       <RangePicker kind={kind} customStart={customStart} customEnd={customEnd} range={range} onChange={setRange} />
       <CoverageNotice />
       <ExportButtons insight="capture-flow" range={range} columns={["key", "label", "count", "percent"]} rows={flow.outcomes as unknown as Record<string, unknown>[]} />
       <dl className="mb-4 grid grid-cols-2 gap-3 text-sm">
-        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-400">Created in range</dt><dd className="text-xl font-semibold tabular-nums" data-created>{flow.createdInRange}</dd></div>
-        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-400">Processed in range</dt><dd className="text-xl font-semibold tabular-nums" data-processed>{flow.processedInRange}</dd></div>
-        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-400">Median processing delay</dt><dd className="text-sm" data-median-delay>{flow.medianProcessingDelayMs === undefined ? "—" : formatDuration(flow.medianProcessingDelayMs)}</dd></div>
-        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-400">Oldest unprocessed</dt><dd className="text-sm" data-oldest>{flow.oldestUnprocessed ? new Date(flow.oldestUnprocessed.createdAt).toLocaleDateString() : "—"}</dd></div>
+        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-500 dark:text-zinc-400">Created in range</dt><dd className="text-xl font-semibold tabular-nums" data-created>{flow.createdInRange}</dd></div>
+        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-500 dark:text-zinc-400">Processed in range</dt><dd className="text-xl font-semibold tabular-nums" data-processed>{flow.processedInRange}</dd></div>
+        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-500 dark:text-zinc-400">Median processing delay</dt><dd className="text-sm" data-median-delay>{flow.medianProcessingDelayMs === undefined ? "—" : formatDuration(flow.medianProcessingDelayMs)}</dd></div>
+        <div className="rounded-xl border border-black/[.06] p-3 dark:border-white/[.08]"><dt className="text-[11px] text-zinc-500 dark:text-zinc-400">Oldest unprocessed</dt><dd className="text-sm" data-oldest>{flow.oldestUnprocessed ? new Date(flow.oldestUnprocessed.createdAt).toLocaleDateString() : "—"}</dd></div>
       </dl>
       {flow.outcomes.length > 0 && (
         <ul className="flex flex-col gap-1" data-outcomes>

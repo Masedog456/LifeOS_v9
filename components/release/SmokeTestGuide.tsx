@@ -35,7 +35,7 @@ export default function SmokeTestGuide() {
   return (
     <section data-smoke-guide className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]">
       <h2 className="text-sm font-semibold">Production smoke test</h2>
-      <p className="mt-1 text-[13px] text-zinc-500">Run this 22-step flow against the deployed release candidate with a disposable account. This is a manual, credentialed check — it is not automated here.</p>
+      <p className="mt-1 text-[13px] text-zinc-500 dark:text-zinc-400">Run this 22-step flow against the deployed release candidate with a disposable account. This is a manual, credentialed check — it is not automated here.</p>
       <ol className="mt-3 list-decimal pl-5 text-[13px] text-zinc-600 dark:text-zinc-300">
         {SMOKE_STEPS.map((s, i) => <li key={i} className="py-0.5">{s}</li>)}
       </ol>

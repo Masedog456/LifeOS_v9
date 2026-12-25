@@ -90,7 +90,7 @@ export default function DialecticWorkspace({ session }: { session: DialogueSessi
 function MemoryStat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div className="flex items-center justify-between rounded-lg bg-black/[.02] px-2.5 py-1.5 dark:bg-white/[.03]">
-      <span className="text-zinc-500">{label}</span>
+      <span className="text-zinc-500 dark:text-zinc-400">{label}</span>
       <span className={`text-sm font-semibold ${tone}`}>{value}</span>
     </div>
   );

@@ -91,11 +91,11 @@ export default function BackupRestore() {
             <div className="mt-1 text-rose-600 dark:text-rose-400" role="alert">
               <p className="font-medium">This file can’t be restored:</p>
               <ul className="mt-0.5 list-inside list-disc">{plan.errors.map((e, i) => <li key={i}>{e}</li>)}</ul>
-              <p className="mt-1 text-zinc-500">Your current data is unchanged, and the file is preserved.</p>
+              <p className="mt-1 text-zinc-500 dark:text-zinc-400">Your current data is unchanged, and the file is preserved.</p>
             </div>
           ) : (
             <>
-              <p className="mt-1 text-zinc-500">{totalRecords(backupCounts(plan.backup!.data))} records in file. {plan.integrity ? plan.integrity.warnings + " integrity warning(s)." : ""}</p>
+              <p className="mt-1 text-zinc-500 dark:text-zinc-400">{totalRecords(backupCounts(plan.backup!.data))} records in file. {plan.integrity ? plan.integrity.warnings + " integrity warning(s)." : ""}</p>
               {plan.warnings.map((w, i) => <p key={i} className="mt-0.5 text-amber-600 dark:text-amber-400">⚠ {w}</p>)}
               <div className="mt-2 flex items-center gap-3">
                 <span className="text-zinc-400">Mode:</span>

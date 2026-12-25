@@ -13,6 +13,7 @@
  * Run against a dev server: node scripts/smoke-084-weekly-review.cjs
  */
 const { chromium } = require("playwright-core");
+const { PINNED_CONTEXT, dayKey, instantAt, pinClock } = require("./lib/pinned-day.cjs");
 
 const BASE = process.env.BASE || "http://localhost:3111";
 const KEY = "lifeos.mvp.v1";
@@ -21,8 +22,10 @@ const EXEC = process.env.CHROME || "/opt/pw-browsers/chromium-1194/chrome-linux/
 const DOMAINS = ["captures","proposals","beliefs","sources","feedback","comparisons","inquiries","megathreads","reflections","practices","reviews","reasonings","embeddings","decisions","formationSessions","concepts","conceptRelationships","principles","frameworks","knowledgeProjects","researchProjects","dialogueSessions","tensions","syntheses","recommendations","documents","citations","workspaces","sessions","goals","projects","dailyReviews","nextActions","actionDependencies","actionTemplates","planningAssignments","focusSessions","maintenanceEvents","duplicateCandidates","savedInsightViews","notes","protocols","constitutionElements","constitutionRevisions","events","recurrenceCompletions"];
 const EMPTY = () => Object.fromEntries(DOMAINS.map((d) => [d, []]));
 
-const dk = (o = 0) => { const d = new Date(); d.setDate(d.getDate() + o); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-const at = (o = 0, h = 9) => `${dk(o)}T${String(h).padStart(2, "0")}:00:00.000Z`;
+// Days relative to the PINNED instant, never the real clock — see
+// `scripts/lib/pinned-day.cjs` for the defect this ends (F15).
+const dk = dayKey;
+const at = instantAt;
 
 const act = (p) => ({ description: "", status: "open", notes: "", linkedEntityRefs: [], tags: [],
   estimatedSize: "unspecified", energy: "unspecified", order: 1, history: [], createdAt: at(-20), updatedAt: at(-20), ...p });
@@ -181,8 +184,9 @@ async function load(page, world, path = "/memory") {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: EXEC, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
+  const ctx = await browser.newContext({ ...PINNED_CONTEXT, viewport: { width: 1280, height: 1000 } });
   const page = await ctx.newPage();
+  await pinClock(page);
 
   // Any React error in the review is a failure, not a warning.
   const errors = [];
@@ -319,8 +323,9 @@ async function load(page, world, path = "/memory") {
     /statement about the records/i.test(empty.text));
 
   // ---- 15. mobile ---------------------------------------------------------
-  const mctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mctx = await browser.newContext({ ...PINNED_CONTEXT, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mpage = await mctx.newPage();
+  await pinClock(mpage);
   mpage.on("pageerror", (e) => errors.push(String(e)));
   await load(mpage, WEEK());
   const overflow = await mpage.evaluate(() => {

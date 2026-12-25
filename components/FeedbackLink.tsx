@@ -31,7 +31,7 @@ export default function FeedbackLink() {
           Send feedback{external ? " ↗" : ""}
         </a>
       ) : (
-        <p className="mt-2 text-[13px] text-zinc-500">
+        <p className="mt-2 text-[13px] text-zinc-500 dark:text-zinc-400">
           Reply to your beta invitation to reach us — that&apos;s the fastest way during the
           closed beta.
         </p>

@@ -45,7 +45,7 @@ function ResearchWorkspace() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Research</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           A structured space to investigate a question before writing conclusions — questions, evidence,
           competing hypotheses, an argument map, and gap detection. Evidence-first and yours to direct; no
           autonomous research, no web browsing, no agents.

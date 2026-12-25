@@ -193,7 +193,7 @@ export default function ComparisonResult({ comparison }: { comparison: Compariso
           <span>· {new Date(comparison.createdAt).toLocaleDateString()}</span>
         </div>
         <h1 className="mt-2 text-xl font-semibold tracking-tight">{r.title}</h1>
-        <p className="mt-1 text-sm text-zinc-500">{r.question}</p>
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{r.question}</p>
         <p className="mt-1 text-xs text-zinc-400">Comparing: {r.sourcesCompared.join(" · ")}</p>
       </header>
 

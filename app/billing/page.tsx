@@ -40,7 +40,7 @@ export default function BillingPage() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Subscription</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Payments and receipts are handled by Stripe. Conqify stores only what it needs to know whether your
           account is active.
         </p>
@@ -59,7 +59,7 @@ export default function BillingPage() {
         </p>
       )}
 
-      {auth.configured && auth.email && !resolved && <p className="text-sm text-zinc-400">One moment…</p>}
+      {auth.configured && auth.email && !resolved && <p className="text-sm text-zinc-500 dark:text-zinc-400">One moment…</p>}
 
       {auth.configured && auth.email && resolved && (
         <section
@@ -69,20 +69,20 @@ export default function BillingPage() {
         >
           <dl className="flex flex-col gap-3 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <dt className="text-zinc-500">Plan</dt>
+              <dt className="text-zinc-500 dark:text-zinc-400">Plan</dt>
               <dd data-billing-plan className="font-medium">
                 {subscription?.plan === "monthly" ? "Monthly" : subscription?.plan === "annual" ? "Annual" : "—"}
               </dd>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <dt className="text-zinc-500">Status</dt>
+              <dt className="text-zinc-500 dark:text-zinc-400">Status</dt>
               <dd data-billing-state className="max-w-sm text-right">
                 {describeSubscription(subscription)}
               </dd>
             </div>
             {periodEnd && (
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <dt className="text-zinc-500">
+                <dt className="text-zinc-500 dark:text-zinc-400">
                   {subscription?.cancelAtPeriodEnd ? "Access until" : "Renews"}
                 </dt>
                 <dd data-billing-period-end>{periodEnd}</dd>

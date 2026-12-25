@@ -53,7 +53,7 @@ export default function MergeCaptures({ capture, onMerged }: { capture: Capture;
         })}
       </div>
       <div className="flex items-center gap-2">
-        <label className="text-[11px] text-zinc-500">Separator
+        <label className="text-[11px] text-zinc-500 dark:text-zinc-400">Separator
           <select value={sepKey} onChange={(e) => setSepKey(e.target.value)} aria-label="Separator" className="ml-1 rounded-md border border-black/10 bg-transparent px-1.5 py-1 text-xs dark:border-white/12">
             {MERGE_SEPARATORS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
           </select>

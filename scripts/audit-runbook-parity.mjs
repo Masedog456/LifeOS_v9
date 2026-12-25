@@ -53,6 +53,13 @@ const OPERATIONAL_DOCS = [
   // an "allowed 0032 release fix" — the same drift, one document over, which
   // this gate could not see because it was not looking here.
   "V1_RELEASE_CHECKLIST.md",
+  // LIFEOS-CONSENT. The founder-operated checklist names the migration head,
+  // the release-fix slot and the contract generation, and is the document that
+  // will actually be open during the first production deployment. A stale
+  // number there misleads the one reader who cannot check it against the
+  // repository, so it is covered from the day it was written rather than after
+  // the first time it goes stale — which is how the two entries above got here.
+  "V1_FOUNDER_DEPLOYMENT_CHECKLIST.md",
 ];
 
 // ---------------------------------------------------------------- derive ----

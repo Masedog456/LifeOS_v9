@@ -25,7 +25,7 @@ const CANDIDATE_LABEL: Record<string, string> = {
 };
 
 const STATUS_TONE: Record<Synthesis["status"], string> = {
-  candidate: "text-zinc-500",
+  candidate: "text-zinc-500 dark:text-zinc-400",
   accepted: "text-emerald-600 dark:text-emerald-400",
   rejected: "text-zinc-400 line-through",
   superseded: "text-zinc-400",
@@ -63,7 +63,7 @@ function SynthesisCard({ s }: { s: Synthesis }) {
           <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} className="w-full rounded-lg border border-black/[.10] bg-transparent px-2 py-1.5 text-sm outline-none dark:border-white/[.12]" />
           <div className="mt-1 flex gap-2">
             <button type="button" onClick={() => { reviseSynthesis(s.id, { statement: draft, note: "Revised" }); setEditing(false); }} className="rounded-full border border-black/[.12] px-2.5 py-1 text-[11px] dark:border-white/[.15]">Save revision</button>
-            <button type="button" onClick={() => { setDraft(s.statement); setEditing(false); }} className="text-[11px] text-zinc-400">Cancel</button>
+            <button type="button" onClick={() => { setDraft(s.statement); setEditing(false); }} className="text-[11px] text-zinc-500 dark:text-zinc-400">Cancel</button>
           </div>
         </div>
       ) : (
@@ -92,7 +92,7 @@ function SynthesisCard({ s }: { s: Synthesis }) {
 
       {showIntegrate && (
         <div className="mt-2 flex flex-col gap-2 rounded-lg border border-dashed border-black/[.12] p-2 dark:border-white/[.15]">
-          <p className="text-[11px] text-zinc-500">Integration is always an explicit action. Belief/Constitution proposals go to your Inbox — nothing is added to any record automatically.</p>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Integration is always an explicit action. Belief/Constitution proposals go to your Inbox — nothing is added to any record automatically.</p>
           <div className="flex flex-wrap gap-1.5 text-[11px]">
             <button type="button" onClick={() => synthesisToBeliefProposal(s.id)} className="rounded-full border border-black/[.12] px-2.5 py-1 dark:border-white/[.15]">→ Belief proposal (Inbox)</button>
             <button type="button" onClick={() => synthesisToPrinciple(s.id)} className="rounded-full border border-black/[.12] px-2.5 py-1 dark:border-white/[.15]">→ Principle (Knowledge)</button>
@@ -128,7 +128,7 @@ export default function SynthesisPanel({ tension }: { tension: Tension }) {
 
       {showCandidates && (
         <div className="flex flex-col gap-2">
-          <p className="text-[11px] text-zinc-500">Starting points — a synthesis is never a compromise or a winner. Add one to work on it, or write your own.</p>
+          <p className="text-[11px] text-zinc-500 dark:text-zinc-400">Starting points — a synthesis is never a compromise or a winner. Add one to work on it, or write your own.</p>
           {candidates.map((c) => (
             <div key={c.kind} className="rounded-xl border border-dashed border-black/[.12] p-3 dark:border-white/[.15]">
               <p className="text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{CANDIDATE_LABEL[c.kind]}</p>

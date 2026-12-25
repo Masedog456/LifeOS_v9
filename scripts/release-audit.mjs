@@ -56,7 +56,11 @@ const createTable = (allSql.match(/create table if not exists/gi) || []).length;
 // table count the rehearsal asserts only rose by two.
 // 66 since LIFEOS-BILLING's 0048 added `billing_subscriptions` — one public
 // table, read-only to its owner and written only by the service role.
-ok("66 CREATE TABLE IF NOT EXISTS", createTable === 66, `found ${createTable}`);
+// 67 since LIFEOS-CONSENT's 0049 added `ai_consent` — the account-scoped record
+// of whether a person's writing may be sent to an external provider. One public
+// table, writable by its owner (that IS the control) but never deletable by
+// them, so a withdrawal leaves a dated record rather than erasing the question.
+ok("67 CREATE TABLE IF NOT EXISTS", createTable === 67, `found ${createTable}`);
 const userOwned = (allSql.match(/user_id\s+uuid\s+not null\s+default\s+auth\.uid\(\)/gi) || []).length;
 ok("user-owned tables default user_id to auth.uid()", userOwned >= 40, `found ${userOwned}`);
 ok("every table uses IF NOT EXISTS (rerunnable)", (allSql.match(/create table\b/gi) || []).length === createTable, "found a CREATE TABLE without IF NOT EXISTS");

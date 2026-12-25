@@ -93,7 +93,7 @@ function CompareWorkspace() {
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-12">
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">Compare</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
           Select 2–{MAX_SOURCES} sources (or a belief plus sources) to compare — preserving genuine
           differences and exact provenance.
         </p>

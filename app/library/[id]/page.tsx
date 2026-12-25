@@ -63,7 +63,7 @@ export default function ReaderPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Source not found.</p>
-        <Link href="/library" className="text-sm text-zinc-500 underline-offset-4 hover:underline">
+        <Link href="/library" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">
           ← Back to Library
         </Link>
       </main>
@@ -151,7 +151,7 @@ export default function ReaderPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
-      <Link href="/library" className="text-sm text-zinc-500 underline-offset-4 hover:underline">
+      <Link href="/library" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">
         ← Library
       </Link>
 
@@ -414,7 +414,7 @@ export default function ReaderPage() {
                 {relatedElsewhere.length > 0 ? (
                   <RetrievalResults results={relatedElsewhere} />
                 ) : (
-                  <p className="text-sm text-zinc-400">
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
                     Nothing else in your library looks closely related yet.
                   </p>
                 )}

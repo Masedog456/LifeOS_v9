@@ -82,7 +82,7 @@ export default function ResearchProjectPage() {
     return (
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <p className="text-zinc-600 dark:text-zinc-300">Research project not found.</p>
-        <Link href="/research" className="text-sm text-zinc-500 underline-offset-4 hover:underline">← Back to Research</Link>
+        <Link href="/research" className="text-sm text-zinc-500 dark:text-zinc-400 underline-offset-4 hover:underline">← Back to Research</Link>
       </main>
     );
   }
