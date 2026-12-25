@@ -40,6 +40,7 @@ import "server-only";
 
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/billing/stripe";
+import { stopAllBilling } from "@/lib/billing/stop";
 import { applySubscription, readUserIdByCustomer } from "@/lib/billing/store";
 import {
   classifyEvent,
@@ -104,10 +105,18 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<SyncOutcom
     new Date(event.created * 1000),
   );
   if (!written.ok) {
-    // Deleting an account cancels its subscription, and Stripe may tell us after
-    // the account is gone. The user no longer exists, so there is nothing to
-    // write and retrying could never succeed.
-    if (written.detail === "23503") return { ok: true, applied: false, reason: "unknown_user" };
+    // The account named by our own metadata no longer exists, so there is no row
+    // to write. A checkout paid just after a deletion would otherwise charge
+    // somebody who has no account left to cancel from, so stop it here. If that
+    // fails, say so and let Stripe deliver the event again.
+    if (written.detail === "23503") {
+      try {
+        await stopAllBilling(stripe, projected.subscription.stripeCustomerId);
+      } catch (error) {
+        return { ok: false, reason: "stripe_error", detail: errorCode(error) };
+      }
+      return { ok: true, applied: false, reason: "unknown_user" };
+    }
     return written.reason === "unavailable"
       ? { ok: false, reason: "store_unavailable" }
       : { ok: false, reason: "store_error", detail: written.detail };

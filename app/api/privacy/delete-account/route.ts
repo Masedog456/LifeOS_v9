@@ -22,6 +22,7 @@ const UNAVAILABLE = "Account deletion isn’t available right now, so nothing wa
 const FAILED: Record<DeletionFailure, string> = {
   billing: "We couldn’t cancel your subscription, so nothing was deleted. Please try again shortly.",
   files: "We couldn’t remove all of your uploaded files, so your account is still open. Some files may already be gone, and any paid plan has been cancelled. Please try again.",
+  updates: "Your uploaded files were removed and any paid plan was cancelled, but we couldn’t finish deleting your account. Please try again.",
   account: "Your uploaded files were removed and any paid plan was cancelled, but we couldn’t finish deleting your account. Please try again.",
 };
 

@@ -5,8 +5,10 @@ import "server-only";
  *
  * The order is the design:
  *
- *   1. Cancel any Stripe subscription. If the account went first, the person
- *      would keep being charged with no way to sign in and stop it.
+ *   1. Close open Stripe checkouts and cancel any subscription. If the account
+ *      went first, the person would keep being charged with no way to sign in
+ *      and stop it. This runs again at the end, because a second tab can start
+ *      a checkout in between; the webhook catches anything later than that.
  *   2. Remove uploaded reading files. Storage objects do not cascade when a
  *      user is deleted, so nothing else would ever remove them.
  *   3. Delete the auth user. Every user-owned table references `auth.users`
@@ -19,21 +21,29 @@ import "server-only";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type Stripe from "stripe";
+import { stopAllBilling } from "@/lib/billing/stop";
 import { ORIGINALS_BUCKET } from "@/lib/reading/originals";
 
-export type DeletionFailure = "billing" | "files" | "account";
+export type DeletionFailure = "billing" | "files" | "updates" | "account";
 export type DeletionOutcome = { ok: true } | { ok: false; step: DeletionFailure };
 
 const PAGE = 100;
 /** A bound, so a listing that never empties cannot loop for ever. */
 const MAX_ROUNDS = 1000;
-const ENDED = new Set(["canceled", "incomplete_expired"]);
+/** Postgres and PostgREST codes for "there is no such table". */
+const NO_TABLE = new Set(["42P01", "PGRST205"]);
 
-/** Cancel everything still able to charge this customer. Throws on failure. */
-export async function cancelAllSubscriptions(stripe: Stripe, customerId: string): Promise<void> {
-  for await (const sub of stripe.subscriptions.list({ customer: customerId, status: "all", limit: PAGE })) {
-    if (!ENDED.has(sub.status)) await stripe.subscriptions.cancel(sub.id);
-  }
+/**
+ * Remove this person from the website's updates list. It is keyed by email and
+ * belongs to no account, so no cascade reaches it. Throws on failure.
+ */
+export async function removeFromUpdatesList(admin: SupabaseClient, userId: string): Promise<void> {
+  const { data, error } = await admin.auth.admin.getUserById(userId);
+  if (error || !data?.user) throw new Error("user_unreadable");
+  const email = data.user.email?.trim().toLowerCase();
+  if (!email) return;
+  const removed = await admin.from("beta_signups").delete().eq("email", email);
+  if (removed.error && !NO_TABLE.has(removed.error.code)) throw new Error("remove_failed");
 }
 
 /** Remove every object under `<uid>/`. Throws unless the folder ends up empty. */
@@ -75,7 +85,7 @@ export async function deleteAccount(input: {
   if (input.customerId) {
     if (!input.stripe) return { ok: false, step: "billing" };
     try {
-      await cancelAllSubscriptions(input.stripe, input.customerId);
+      await stopAllBilling(input.stripe, input.customerId);
     } catch {
       return { ok: false, step: "billing" };
     }
@@ -88,10 +98,25 @@ export async function deleteAccount(input: {
   }
 
   try {
+    await removeFromUpdatesList(input.admin, input.userId);
+  } catch {
+    return { ok: false, step: "updates" };
+  }
+
+  try {
     const { error } = await input.admin.auth.admin.deleteUser(input.userId);
     if (error) return { ok: false, step: "account" };
   } catch {
     return { ok: false, step: "account" };
+  }
+
+  // The account is gone, so these cannot change the answer. They catch what
+  // another tab or device did while the steps above were running.
+  try {
+    if (input.customerId && input.stripe) await stopAllBilling(input.stripe, input.customerId);
+    await removeUserFiles(input.admin, input.userId);
+  } catch {
+    console.error("privacy/delete-account: final sweep failed");
   }
   return { ok: true };
 }
