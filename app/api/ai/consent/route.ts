@@ -79,40 +79,38 @@ export async function POST(request: Request) {
   }
   const token = request.headers.get("authorization")!.slice("Bearer ".length);
 
-  let next: { externalAi: boolean; externalEmbeddings: boolean };
+  let raw: { externalAi?: unknown; externalEmbeddings?: unknown } | null;
   try {
-    const raw = (await request.json()) as { externalAi?: unknown; externalEmbeddings?: unknown };
-
-    /*
-     * A partial request must not silently reset the other processor.
-     *
-     * The two flags are separate decisions, so a POST that names only one has
-     * to leave the other exactly as it was — which means reading the current
-     * row first. Defaulting the unnamed one to `false` would quietly revoke a
-     * permission the person never mentioned; defaulting it to `true` would be
-     * very much worse. If the read fails we refuse the write rather than guess:
-     * we cannot preserve a value we could not see.
-     */
-    const current = await loadConsent(token);
-    if (current === undefined) {
-      return NextResponse.json(
-        { error: "We couldn’t read your current privacy choices, so nothing was changed. Try again shortly." },
-        { status: 503 },
-      );
-    }
-
-    next = {
-      externalAi: typeof raw.externalAi === "boolean" ? raw.externalAi : (current?.externalAi ?? false),
-      externalEmbeddings:
-        typeof raw.externalEmbeddings === "boolean"
-          ? raw.externalEmbeddings
-          : (current?.externalEmbeddings ?? false),
-    };
+    raw = (await request.json()) as typeof raw;
   } catch {
     return NextResponse.json({ error: "invalid JSON body" }, { status: 400 });
   }
 
-  const saved = await saveConsent(token, auth.userId, next);
+  /*
+   * A partial request must not touch the other processor.
+   *
+   * The two flags are separate decisions, so only the ones this request names
+   * are written. The unnamed one is never copied from an earlier read: between
+   * that read and the write another device may have withdrawn it, and writing
+   * the old value back would silently restore a permission.
+   */
+  const change: { externalAi?: boolean; externalEmbeddings?: boolean } = {};
+  if (typeof raw?.externalAi === "boolean") change.externalAi = raw.externalAi;
+  if (typeof raw?.externalEmbeddings === "boolean") change.externalEmbeddings = raw.externalEmbeddings;
+  if (change.externalAi === undefined && change.externalEmbeddings === undefined) {
+    return NextResponse.json({ error: "No privacy choice was given, so nothing was changed." }, { status: 400 });
+  }
+
+  // If the row cannot be read, the result could not be confirmed to the person,
+  // so refuse rather than report a change nobody can see.
+  if ((await loadConsent(token)) === undefined) {
+    return NextResponse.json(
+      { error: "We couldn’t read your current privacy choices, so nothing was changed. Try again shortly." },
+      { status: 503 },
+    );
+  }
+
+  const saved = await saveConsent(token, auth.userId, change);
   if (!saved.ok) {
     return NextResponse.json(
       { error: "We couldn’t save that just now, so nothing was changed. Try again shortly." },

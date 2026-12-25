@@ -135,23 +135,27 @@ export async function loadConsent(token: string): Promise<ConsentRecord | null |
  * statement, and there is no window in which a second request creates a second
  * row.
  *
- * `granted_at` and `revoked_at` are stamped from what is being SET, not from
- * what was there before, so the provenance matches the act being performed. A
- * person turning one processor on and another off in the same request gets both
- * stamps, which is accurate: both things happened.
+ * Only the processors named in `change` are written. The other column is left
+ * out of the statement entirely, so the database keeps whatever it holds at
+ * that moment. Writing a value read earlier would let a slow request from one
+ * device restore a permission another device had just withdrawn.
+ *
+ * `granted_at` and `revoked_at` are stamped from what is being SET, so the
+ * provenance matches the act being performed: turning on one processor never
+ * records that the other was turned off.
  */
 export async function saveConsent(
   token: string,
   userId: string,
-  next: { externalAi: boolean; externalEmbeddings: boolean },
+  change: { externalAi?: boolean; externalEmbeddings?: boolean },
 ): Promise<{ ok: boolean }> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !anon) return { ok: false };
 
   const now = new Date().toISOString();
-  const grantingAny = next.externalAi || next.externalEmbeddings;
-  const revokingAny = !next.externalAi || !next.externalEmbeddings;
+  const grantingAny = change.externalAi === true || change.externalEmbeddings === true;
+  const revokingAny = change.externalAi === false || change.externalEmbeddings === false;
 
   try {
     const client = createClient(url, anon, {
@@ -166,8 +170,8 @@ export async function saveConsent(
     const { error } = await client.from("ai_consent").upsert(
       {
         user_id: userId,
-        external_ai: next.externalAi,
-        external_embeddings: next.externalEmbeddings,
+        ...(change.externalAi === undefined ? {} : { external_ai: change.externalAi }),
+        ...(change.externalEmbeddings === undefined ? {} : { external_embeddings: change.externalEmbeddings }),
         ...(grantingAny ? { granted_at: now } : {}),
         ...(revokingAny ? { revoked_at: now } : {}),
         updated_at: now,

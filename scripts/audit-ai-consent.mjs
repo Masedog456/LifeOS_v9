@@ -32,7 +32,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
  * purpose — adding an assertion should be a visible edit, and removing one must
  * not be silent.
  */
-const EXPECT = 43;
+const EXPECT = 51;
 
 process.stdout.write("· compiling to scripts/out … ");
 try {

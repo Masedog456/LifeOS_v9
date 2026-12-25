@@ -110,6 +110,8 @@ export async function POST(request: Request) {
   if (texts.length === 0) return NextResponse.json({ error: "no texts" }, { status: 400 });
 
   const cfg = providerConfig();
+  // True once the text has been sent out, even if the call then failed.
+  let sentOutside = false;
   if (cfg) {
     /*
      * LIFEOS-CONSENT — the same gate the AI route uses, for the same reason.
@@ -129,6 +131,7 @@ export async function POST(request: Request) {
     });
     if (verdict.allow) {
       try {
+        sentOutside = true;
         const vectors = await callProvider(cfg, texts);
         return NextResponse.json({
           provider: "http",
@@ -150,13 +153,14 @@ export async function POST(request: Request) {
   // The local embedder runs inside this route, on LifeOS's own server: the text
   // reached no third party, but it did leave the device, and `app-server` is
   // the only honest word for that. Calling it "on-device" here would be the
-  // same category of overclaim the consent copy exists to avoid.
+  // same category of overclaim the consent copy exists to avoid. After a failed
+  // provider call the text HAS gone out, and the label says that instead.
   return NextResponse.json({
     provider: LOCAL_PROVIDER,
     model: LOCAL_MODEL,
     dimensions: LOCAL_DIMENSIONS,
     source: "local",
-    locus: "app-server",
+    locus: sentOutside ? "external-provider" : "app-server",
     vectors: texts.map(localEmbed),
   });
 }

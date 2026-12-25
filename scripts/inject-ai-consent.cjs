@@ -49,6 +49,7 @@ const sessions = new Map();
 const rows = new Map();
 let readFails = false;     // simulate an unreadable row / failed read
 let writeFails = false;
+let holdWrite = null;        // a promise: keeps one write waiting, to interleave two devices
 
 function createClientStub(_url, _anon, opts) {
   const auth = opts?.global?.headers?.Authorization ?? "";
@@ -75,12 +76,16 @@ function createClientStub(_url, _anon, opts) {
           };
         },
         async upsert(payload) {
+          if (holdWrite) { const h = holdWrite; holdWrite = null; await h; }
           if (writeFails) return { error: { message: "write failed" } };
           if (!uid) return { error: { message: "no rls identity" } };
           // The policy's `with check (auth.uid() = user_id)`, enforced here so
           // a write aimed at another account fails the way the database would.
           if (payload.user_id !== uid) return { error: { message: "rls violation" } };
-          rows.set(uid, { ...(rows.get(uid) ?? {}), ...payload });
+          // A new row takes the column defaults from migration 0049; an existing
+          // row keeps every column the statement does not name.
+          const defaults = { external_ai: false, external_embeddings: false, granted_at: null, revoked_at: null };
+          rows.set(uid, { ...(rows.get(uid) ?? defaults), ...payload });
           return { error: null };
         },
       };
@@ -329,6 +334,38 @@ const providerCalls = () =>
     logged.length > 0 && !logged.some((l) => l.includes(SECRET)), JSON.stringify(logged));
   ok("11.3 …but a classification does, so the failure is still diagnosable",
     logged.some((l) => /http_502/.test(l)), JSON.stringify(logged));
+
+  ok("11.4 …and is labelled as having left, because the text was sent before it failed",
+    res.body.locus === "external-provider", String(res.body.locus));
+  setEnv(WITH_EMBED); reset();
+  globalThis.fetch = async () => { const e = new Error("down"); e.status = 502; throw e; };
+  console.error = () => {};
+  res = await embedRoute.POST(req(EMBED_BODY, "tok-alice"));
+  console.error = realErr;
+  globalThis.fetch = realFetch;
+  ok("11.5 a failed embedding call is labelled the same way, with local vectors",
+    res.body.source === "local" && res.body.locus === "external-provider", String(res.body.locus));
+
+  // ============================ 12. TWO DEVICES CANNOT RESTORE A REFUSAL ----
+  // Device B's embeddings write is held open while device A withdraws AI.
+  setEnv(WITH_AI); reset();
+  rows.set("alice", { user_id: "alice", external_ai: true, external_embeddings: false, granted_at: "2026-12-01T00:00:00Z", revoked_at: null });
+  let release; holdWrite = new Promise((r) => { release = r; });
+  const deviceB = consentRoute.POST(req({ externalEmbeddings: true }, "tok-alice"));
+  await new Promise((r) => setTimeout(r, 25));
+  const deviceA = await consentRoute.POST(req({ externalAi: false }, "tok-alice"));
+  release(); await deviceB;
+  ok("12.1 the withdrawal is confirmed to device A", deviceA.body.externalAi === false, JSON.stringify(deviceA.body));
+  ok("12.2 …and device B's later write does not undo it", rows.get("alice").external_ai === false, JSON.stringify(rows.get("alice")));
+  ok("12.3 …while device B's own choice is kept", rows.get("alice").external_embeddings === true);
+  reset();
+  res = await aiRoute.POST(req(AI_BODY, "tok-alice"));
+  ok("12.4 …so nothing reaches the AI provider afterwards", providerCalls().length === 0, JSON.stringify(outboundFetch));
+  rows.delete("alice");
+  res = await consentRoute.POST(req({ externalEmbeddings: true }, "tok-alice"));
+  ok("12.5 turning one on never records that the other was turned off", !res.body.revokedAt, JSON.stringify(res.body));
+  res = await consentRoute.POST(req({}, "tok-alice"));
+  ok("12.6 a request naming no choice changes nothing", res.status === 400, String(res.status));
 
   // ------------------------------------------------------------ report ----
   const passed = results.filter((r) => r.pass).length;

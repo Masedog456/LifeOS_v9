@@ -1204,6 +1204,8 @@ export async function POST(request: Request) {
      * an error's constructor name — and can emit no free text.
      */
     console.error(`[ai] task=${input.task} failed (${errorClass(e)}); serving mock`);
-    return NextResponse.json({ result: mockFor(input), source: "mock", degraded: true, locus: "on-device" });
+    // The answer is local, but the text was already sent out before the failure,
+    // so the label has to say so.
+    return NextResponse.json({ result: mockFor(input), source: "mock", degraded: true, locus: "external-provider" });
   }
 }
