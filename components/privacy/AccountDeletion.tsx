@@ -9,16 +9,47 @@
  * discloses tombstone + backup retention. Keyboard-operable (Feature 30).
  */
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { initialDeletionState, nextDeletionStage, mayRunDeletion, CONFIRM_PHRASE } from "@/lib/privacy/deletion";
 import { deletionDisclosure } from "@/lib/privacy/retention";
 import { exportableCategories } from "@/lib/privacy/data-map";
+import { useAuth } from "@/lib/authStore";
+import { clearThisDevice, requestAccountDeletion } from "@/lib/privacy/delete-account-client";
+
+const noSubscribe = () => () => {};
+const justDeleted = () => new URLSearchParams(window.location.search).get("deleted") === "1";
 
 export default function AccountDeletion() {
   const [dstate, setDstate] = useState(initialDeletionState());
   const [phrase, setPhrase] = useState("");
+  const [busy, setBusy] = useState(false);
+  const auth = useAuth();
+  const deleted = useSyncExternalStore(noSubscribe, justDeleted, () => false);
   const send = (event: Parameters<typeof nextDeletionStage>[1]) => setDstate((s) => nextDeletionStage(s, event));
+
+  async function confirmAndDelete() {
+    const next = nextDeletionStage(dstate, { type: "confirm-phrase", phrase, supportsReauth: false });
+    setDstate(next);
+    if (busy || !mayRunDeletion(next)) return;
+    setBusy(true);
+    const result = await requestAccountDeletion();
+    if (result.ok) {
+      send({ type: "complete" });
+      await clearThisDevice();
+      return;
+    }
+    setBusy(false);
+    setDstate({ ...next, stage: "failed", frozen: false, error: result.error });
+  }
+
+  if (deleted && !auth.email) {
+    return (
+      <p className="rounded-2xl border border-emerald-500/40 bg-emerald-500/[.06] p-4 text-sm" data-deletion-done role="status">
+        Your account and its records have been deleted, and this browser has been cleared.
+      </p>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-5" data-account-deletion>
@@ -30,7 +61,13 @@ export default function AccountDeletion() {
         </ul>
       </section>
 
-      {dstate.stage === "explain" && (
+      {!auth.email && dstate.stage === "explain" && (
+        <p className="text-sm text-zinc-600 dark:text-zinc-300" data-deletion-signed-out>
+          You&apos;re not signed in, so there is no account here to delete. Sign in first to delete one.
+        </p>
+      )}
+
+      {auth.email && dstate.stage === "explain" && (
         <button type="button" onClick={() => send({ type: "start" })} data-deletion-start className="self-start rounded-full border border-rose-500/40 px-4 py-1.5 text-[13px] text-rose-600 dark:text-rose-400">Continue</button>
       )}
 
@@ -53,20 +90,24 @@ export default function AccountDeletion() {
           <input value={phrase} onChange={(e) => setPhrase(e.target.value)} data-confirm-phrase aria-label="Confirmation phrase" className="mt-1 w-full rounded-lg border border-black/[.12] bg-transparent px-3 py-1.5 text-sm outline-none focus:border-rose-500 dark:border-white/[.15]" />
           {dstate.error && <p className="mt-1 text-[12px] text-rose-600 dark:text-rose-400" role="alert">{dstate.error}</p>}
           <div className="mt-3 flex gap-2 text-[13px]">
-            <button type="button" onClick={() => send({ type: "confirm-phrase", phrase, supportsReauth: false })} data-confirm-delete className="rounded-full bg-rose-600 px-4 py-1.5 font-medium text-white">Delete permanently</button>
+            <button type="button" onClick={() => void confirmAndDelete()} data-confirm-delete className="rounded-full bg-rose-600 px-4 py-1.5 font-medium text-white">Delete permanently</button>
             <button type="button" onClick={() => { setPhrase(""); send({ type: "cancel" }); }} data-cancel-delete className="rounded-full border border-black/[.12] px-4 py-1.5 dark:border-white/[.15]">Cancel</button>
           </div>
         </section>
       )}
 
-      {dstate.stage === "running" && mayRunDeletion(dstate) && (
-        <section className="rounded-2xl border border-black/[.06] p-4 dark:border-white/[.08]" data-deletion-running>
-          <p className="text-sm">Deletion confirmed. New changes are frozen. In production this hands off to account deletion; here your local data can be cleared from the Reliability Center.</p>
-          <button type="button" onClick={() => send({ type: "complete" })} className="mt-3 rounded-full border border-black/[.12] px-4 py-1.5 text-[13px] dark:border-white/[.15]">Mark complete</button>
-        </section>
+      {(dstate.stage === "running" || dstate.stage === "done") && (
+        <p className="rounded-2xl border border-black/[.06] p-4 text-sm dark:border-white/[.08]" data-deletion-running role="status">
+          Deleting your account. Keep this page open.
+        </p>
       )}
 
-      {dstate.stage === "done" && <p className="rounded-2xl border border-emerald-500/40 bg-emerald-500/[.06] p-4 text-sm" data-deletion-done role="status">Deletion request recorded. Tombstones will propagate to other devices on next sign-in.</p>}
+      {dstate.stage === "failed" && (
+        <section className="rounded-2xl border border-rose-500/30 p-4" data-deletion-failed>
+          <p className="text-sm text-rose-700 dark:text-rose-300" role="alert">{dstate.error}</p>
+          <button type="button" onClick={() => { setPhrase(""); setDstate({ ...initialDeletionState(), stage: "confirm" }); }} className="mt-3 rounded-full border border-black/[.12] px-4 py-1.5 text-[13px] dark:border-white/[.15]">Try again</button>
+        </section>
+      )}
     </div>
   );
 }

@@ -43,6 +43,7 @@
     "app/api/billing/**/*.ts",
     "app/api/extract/**/*.ts",
     "app/api/ai/**/*.ts",
-    "app/api/embed/**/*.ts"
+    "app/api/embed/**/*.ts",
+    "app/api/privacy/**/*.ts"
   ]
 }
