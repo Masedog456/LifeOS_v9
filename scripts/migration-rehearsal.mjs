@@ -1221,6 +1221,16 @@ function run() {
     asA(`delete from public.events where id is not null;`);
   }
 
+  // Deleting an account relies on this: every public table that names a user must
+  // go with that user, or records would outlive the account they belong to.
+  const kept = psql("rc_clean", `select c.table_name from information_schema.columns c
+    join information_schema.tables t on t.table_schema = c.table_schema and t.table_name = c.table_name and t.table_type = 'BASE TABLE'
+    where c.table_schema = 'public' and c.column_name = 'user_id' and not exists (
+      select 1 from pg_constraint k where k.contype = 'f' and k.confdeltype = 'c'
+        and k.confrelid = 'auth.users'::regclass and k.conrelid = format('public.%I', c.table_name)::regclass)
+    order by 1;`).trim();
+  ok("deleting an account deletes its rows in every user-owned table", kept === "", `no cascade: ${kept.replace(/\n/g, ", ")}`);
+
   // Every user-owned policy references auth.uid() (isolation is by policy, not luck).
   const weakPolicies = psql("rc_clean", `select distinct tablename from pg_policies where schemaname='public' and coalesce(qual,'')||coalesce(with_check,'') not like '%uid%' order by 1;`).trim();
   ok("every policy scopes to auth.uid()", weakPolicies === "", `policies not scoped by uid: ${weakPolicies.replace(/\n/g, ", ")}`);

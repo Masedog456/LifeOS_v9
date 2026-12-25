@@ -123,6 +123,25 @@ export function metadataUserId(sub: StripeSubscriptionLike): string | null {
  */
 export const SUBSCRIPTION_USER_METADATA_KEY = "lifeos_user_id";
 
+/**
+ * Which database a subscription's account lives in. Holds only the Supabase
+ * project host, which the browser already sees.
+ *
+ * "No such user here" is proof that an account was deleted only in the database
+ * that created it. A preview or restored copy receiving the same Stripe events
+ * would otherwise treat every real customer as deleted.
+ */
+export const SUBSCRIPTION_DATABASE_METADATA_KEY = "lifeos_database";
+
+/** This server's database label, or null when it is not configured. */
+export function databaseLabel(env: Record<string, string | undefined> = process.env): string | null {
+  try {
+    return new URL(env.NEXT_PUBLIC_SUPABASE_URL ?? "").host || null;
+  } catch {
+    return null;
+  }
+}
+
 export type ProjectionResult =
   | { ok: true; subscription: CanonicalSubscription }
   | { ok: false; reason: "no_customer" };

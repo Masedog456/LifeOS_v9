@@ -52,6 +52,7 @@ const MUST_BE_SERVER_ONLY = [
   "lib/billing/admin.ts",
   "lib/billing/store.ts",
   "lib/billing/sync.ts",
+  "lib/billing/stop.ts",
 ];
 
 /** Secrets that must never appear in anything the browser could receive. */

@@ -4,7 +4,7 @@
  * Library Home (LIFEOS-028, Feature 12) — the reading dashboard + importer.
  *
  * A projection over the document library: currently reading, continue reading,
- * unread, completed, recent highlights and notes, a reading streak, and pinned
+ * unread, completed, recent highlights and notes, and pinned
  * documents. The import panel turns pasted plain text or Markdown into a
  * structured document (deterministic parser — no AI). All entry points link to
  * the reader at /document/[id].
@@ -40,7 +40,7 @@ function ReadingHome() {
       <header className="mb-6 flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Reading</h1>
-          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Import a document and gradually turn it into captures, beliefs, concepts, and research — every derived record keeps a citation home. {dash.streakDays > 0 && <span className="text-emerald-600 dark:text-emerald-400">🔥 {dash.streakDays}-day streak</span>}</p>
+          <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Import a document and gradually turn it into captures, beliefs, concepts, and research — every derived record keeps a citation home.</p>
           <div className="mt-1.5"><SyncStatus /></div>
         </div>
         <button type="button" onClick={() => setShowImport((v) => !v)} className="shrink-0 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:opacity-90 dark:bg-zinc-100 dark:text-zinc-900">＋ Add reading</button>

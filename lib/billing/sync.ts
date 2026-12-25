@@ -40,11 +40,14 @@ import "server-only";
 
 import type Stripe from "stripe";
 import { getStripe } from "@/lib/billing/stripe";
+import { stopAllBilling } from "@/lib/billing/stop";
 import { applySubscription, readUserIdByCustomer } from "@/lib/billing/store";
 import {
   classifyEvent,
   customerIdOf,
+  databaseLabel,
   metadataUserId,
+  SUBSCRIPTION_DATABASE_METADATA_KEY,
   projectSubscription,
   subscriptionIdFromEvent,
   type EventObjectLike,
@@ -104,6 +107,30 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<SyncOutcom
     new Date(event.created * 1000),
   );
   if (!written.ok) {
+    // The account named by our own metadata no longer exists, so there is no row
+    // to write. A checkout paid just after a deletion would otherwise charge
+    // somebody who has no account left to cancel from, so stop it here. If that
+    // fails, say so and let Stripe deliver the event again.
+    //
+    // Only for a subscription this same database created: to any other one, a
+    // missing user means "not here", and the customer may be alive and paying.
+    if (written.detail === "23503") {
+      const here = databaseLabel();
+      if (!here || subscription.metadata?.[SUBSCRIPTION_DATABASE_METADATA_KEY] !== here) {
+        return { ok: true, applied: false, reason: "unknown_user" };
+      }
+      try {
+        await stopAllBilling(stripe, projected.subscription.stripeCustomerId);
+      } catch (error) {
+        return { ok: false, reason: "stripe_error", detail: errorCode(error) };
+      }
+      // Somebody may have paid and received nothing. The Stripe id is what the
+      // owner needs to find the payment and refund it.
+      if (!["canceled", "incomplete_expired"].includes(subscription.status)) {
+        console.error("billing/sync: cancelled a plan paid for after its account was deleted; check for a refund", subscription.id);
+      }
+      return { ok: true, applied: false, reason: "unknown_user" };
+    }
     return written.reason === "unavailable"
       ? { ok: false, reason: "store_unavailable" }
       : { ok: false, reason: "store_error", detail: written.detail };

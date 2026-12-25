@@ -13,6 +13,7 @@ export type TabSignalType =
   | "signed-out"
   | "signed-in"
   | "deletion-freeze"
+  | "account-deleted"
   | "schema-upgrading"
   | "import-lock"
   | "import-unlock"
