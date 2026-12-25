@@ -29,7 +29,7 @@
 import { NextResponse } from "next/server";
 import { requireUser, rateLimit } from "@/lib/security/api-auth";
 import { resolvePriceId } from "@/lib/billing/plans";
-import { SUBSCRIPTION_USER_METADATA_KEY } from "@/lib/billing/projection";
+import { SUBSCRIPTION_DATABASE_METADATA_KEY, SUBSCRIPTION_USER_METADATA_KEY, databaseLabel } from "@/lib/billing/projection";
 import { appOrigin, getStripe } from "@/lib/billing/stripe";
 import { attachStripeCustomer, readSubscriptionByUser } from "@/lib/billing/store";
 
@@ -119,7 +119,13 @@ export async function POST(request: Request) {
       metadata: { [SUBSCRIPTION_USER_METADATA_KEY]: auth.userId },
       // Stripe does not copy session metadata onto the subscription it creates,
       // so it is set in both places; `lib/billing/sync.ts` reads either.
-      subscription_data: { metadata: { [SUBSCRIPTION_USER_METADATA_KEY]: auth.userId } },
+      subscription_data: {
+        metadata: {
+          [SUBSCRIPTION_USER_METADATA_KEY]: auth.userId,
+          // Lets a late event tell "deleted" from "not in this database".
+          [SUBSCRIPTION_DATABASE_METADATA_KEY]: databaseLabel() ?? "",
+        },
+      },
     });
 
     if (!session.url) {

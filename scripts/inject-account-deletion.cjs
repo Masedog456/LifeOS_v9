@@ -216,24 +216,30 @@ const call = (token, body) => { resetRateLimits(); return POST(req(token, body))
   ok("23 an updates list failure is not reported as done", r.status === 502 && users.has("alice"));
 
   // The webhook, for a checkout paid after the account has gone.
+  let tag = { lifeos_database: "stub.supabase.co" };
   const { handleStripeEvent } = require("@/lib/billing/sync");
   reset(); users.delete("alice"); billing.delete("alice"); goneUser = true;
   getStripe().subscriptions.retrieve = async () => ({ id: "sub_a", status: "active", customer: "cus_alice", cancel_at_period_end: false,
-    metadata: { lifeos_user_id: "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa" }, items: { data: [{ current_period_end: 4102444800, price: { id: "price_m" } }] } });
+    metadata: { lifeos_user_id: "aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa", ...tag }, items: { data: [{ current_period_end: 4102444800, price: { id: "price_m" } }] } });
   const event = { id: "evt_1", type: "customer.subscription.created", created: 1798234728, data: { object: { id: "sub_a", customer: "cus_alice" } } };
   let out = await handleStripeEvent(event);
   ok("24 a payment that lands after deletion is cancelled by the webhook", out.ok && !out.applied && subs.get("sub_a").status === "canceled", JSON.stringify(out));
   reset(); users.delete("alice"); billing.delete("alice"); fail.cancel = true;
   out = await handleStripeEvent(event);
   ok("25 …and if that fails, Stripe is asked to try again", out.ok === false, JSON.stringify(out));
+  for (const other of [{ lifeos_database: "other.supabase.co" }, {}]) {
+    reset(); users.delete("alice"); billing.delete("alice"); tag = other;
+    out = await handleStripeEvent(event);
+    ok(`26 a plan from ${other.lifeos_database ? "another" : "an unknown"} database is never cancelled`, out.ok && subs.get("sub_a").status === "active", JSON.stringify(out));
+  }
   goneUser = false;
 
   reset(); delete process.env.STRIPE_SECRET_KEY; resetStripeClient();
   r = await call("tok-alice", { confirm: PHRASE });
-  ok("26 a paying account is kept when Stripe cannot be reached", r.status === 502 && users.has("alice"), String(r.status));
+  ok("27 a paying account is kept when Stripe cannot be reached", r.status === 502 && users.has("alice"), String(r.status));
 
   console.error = quiet;
   const passed = results.filter(Boolean).length;
   console.log(`\n=== ${passed}/${results.length} account deletion assertions ===`);
-  process.exit(passed === results.length && results.length === 26 ? 0 : 1);
+  process.exit(passed === results.length && results.length === 28 ? 0 : 1);
 })().catch((e) => { console.log(`FAIL harness threw — ${e?.stack ?? e}`); process.exit(1); });
